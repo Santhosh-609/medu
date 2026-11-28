@@ -1,0 +1,11 @@
+.git
+db
+**/node_modules
+**/.medusa
+**/dist
+**/.next
+**/coverage
+**/.env
+**/.env.*
+*.log
+.DS_Store

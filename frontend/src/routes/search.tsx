@@ -1,0 +1,90 @@
+import { notFound, useParams, useSearchParams } from "@/lib/router"
+
+import { listProducts } from "@lib/data/products"
+import { getRegion } from "@lib/data/regions"
+import ProductPreview from "@modules/products/components/product-preview"
+import SearchForm from "@modules/search/components/search-form"
+import type { HttpTypes } from "@/types/domain"
+import { useAsyncData } from "@/lib/use-async"
+import { usePageMeta } from "@/lib/use-page-meta"
+
+const RESULT_LIMIT = 24
+
+const getQuery = (q?: string | string[]) =>
+  (Array.isArray(q) ? q[0] : q)?.trim().slice(0, 200) ?? ""
+
+type SearchData = {
+  region: HttpTypes.StoreRegion
+  response: { products: HttpTypes.StoreProduct[]; count: number }
+}
+
+async function loadSearch(
+  countryCode: string,
+  query: string
+): Promise<SearchData | null> {
+  const region = await getRegion(countryCode)
+
+  if (!region) {
+    return null
+  }
+
+  const { response } = query
+    ? await listProducts({
+        countryCode,
+        queryParams: { q: query, limit: RESULT_LIMIT },
+      })
+    : { response: { products: [], count: 0 } }
+
+  return { region, response }
+}
+
+export default function SearchPage() {
+  const { countryCode } = useParams<{ countryCode: string }>()
+  const searchParams = useSearchParams()
+  const query = getQuery(searchParams.get("q") ?? undefined)
+  const { data, loading } = useAsyncData(
+    () => loadSearch(countryCode, query),
+    [countryCode, query]
+  )
+
+  usePageMeta({
+    title: query ? `Search results for "${query}"` : "Search",
+    robots: { noindex: true, follow: true },
+  })
+
+  if (loading || data === undefined) return <div className="content-container py-20" />
+
+  if (!data) return notFound()
+
+  const { response, region } = data
+
+  return (
+    <div className="content-container py-6" data-testid="search-container">
+      <h1 className="text-2xl-semi mb-6">
+        {query ? `Search results for "${query}"` : "Search"}
+      </h1>
+      <SearchForm countryCode={countryCode} defaultValue={query} className="mb-8 max-w-xl" />
+      {query && (
+        <p className="text-small-regular text-ui-fg-subtle mb-6">
+          {response.count} {response.count === 1 ? "product" : "products"} found
+        </p>
+      )}
+      {query && response.products.length === 0 ? (
+        <p className="text-ui-fg-subtle">
+          No products match your search. Try a different keyword.
+        </p>
+      ) : (
+        <ul
+          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+          data-testid="search-results"
+        >
+          {response.products.map((product) => (
+            <li key={product.id}>
+              <ProductPreview product={product} region={region} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

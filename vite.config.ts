@@ -7,7 +7,7 @@ export default defineConfig({
   fmt: {
     singleQuote: false,
     semi: false,
-    ignorePatterns: ["apps/**", "**/*.md", "**/*.json", "eslint.config.ts", "turbo.json"],
+    ignorePatterns: ["backend/**", "**/*.md", "**/*.json", "eslint.config.ts"],
   },
   lint: {
     plugins: ["oxc", "typescript", "unicorn"],
@@ -33,10 +33,10 @@ export default defineConfig({
       "**/*.spec.*",
       "**/*.test.*",
       // Original Next.js reference files, excluded from the Vite+ build.
-      "apps/storefront/src/app/**",
-      "apps/storefront/src/middleware.ts",
+      "frontend/src/app/**",
+      "frontend/src/middleware.ts",
       // Bun runtime entry points; validated by running, not by tsgo here.
-      "apps/storefront/server/**",
+      "frontend/server/**",
     ],
     overrides: [
       {
@@ -217,6 +217,12 @@ export default defineConfig({
           "@medusajs/scheduled-job-schedule-valid-cron": "error",
         },
         jsPlugins: ["@medusajs/eslint-plugin"],
+      },
+      {
+        files: ["frontend/src/**/*.{ts,tsx}"],
+        rules: {
+          "no-restricted-imports": ["error", { patterns: ["@medusajs/*", "next/*", "*stripe*", "*adyen*", "*ucp*"] }],
+        },
       },
     ],
     options: {

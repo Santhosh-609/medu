@@ -1,0 +1,52 @@
+{
+  "name": "@scaper_choice/frontend",
+  "version": "1.0.3",
+  "private": true,
+  "description": "Vite+ React frontend for Scaper Choice",
+  "keywords": [
+    "scaper-choice",
+    "vite",
+    "react"
+  ],
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "start": "vp preview",
+    "lint": "vp lint",
+    "test": "vp test --passWithNoTests",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@headlessui/react": "^2.2.0",
+    "@radix-ui/react-accordion": "^1.2.3",
+    "@radix-ui/react-slider": "^1.4.7",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "instantsearch.js": "4.113.0",
+    "lodash": "^4.17.21",
+    "lucide-react": "^0.468.0",
+    "react": "19.0.5",
+    "react-country-flag": "^3.1.0",
+    "react-dom": "19.0.5",
+    "react-instantsearch": "^7.46.0",
+    "react-router-dom": "^7.18.5",
+    "tailwind-merge": "^2.6.0",
+    "tailwindcss-radix": "^2.8.0"
+  },
+  "devDependencies": {
+    "@types/lodash": "^4.14.195",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/react-instantsearch-dom": "^6.12.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "autoprefixer": "^10.4.2",
+    "postcss": "^8.4.8",
+    "tailwindcss": "^3.0.23",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^6.0.3",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "bun@1.4.4"
+}

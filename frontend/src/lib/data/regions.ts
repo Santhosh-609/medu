@@ -1,0 +1,56 @@
+
+import { commerce } from "@/lib/api/client"
+import { HttpTypes } from "@/types/domain"
+import { DEFAULT_COUNTRY_CODE } from "@lib/util/url"
+import { getCacheOptions } from "./cookies"
+
+export const listRegions = async () => {
+  const next = {
+    ...(await getCacheOptions("regions")),
+  }
+
+  return await commerce.client
+    .fetch<{ regions: HttpTypes.StoreRegion[] }>(`/store/regions`, {
+      method: "GET",
+      next,
+      cache: "force-cache",
+    })
+    .then(({ regions }) => regions)
+}
+
+export const retrieveRegion = async (id: string) => {
+  const next = {
+    ...(await getCacheOptions(["regions", id].join("-"))),
+  }
+
+  return await commerce.client
+    .fetch<{ region: HttpTypes.StoreRegion }>(`/store/regions/${id}`, {
+      method: "GET",
+      next,
+      cache: "force-cache",
+    })
+    .then(({ region }) => region)
+}
+
+const regionMap = new Map<string, HttpTypes.StoreRegion>()
+
+export const getRegion = async (countryCode?: string) => {
+  const code = (countryCode || DEFAULT_COUNTRY_CODE).toLowerCase()
+  if (regionMap.has(code)) {
+    return regionMap.get(code)
+  }
+
+  const regions = await listRegions()
+
+  if (!regions) {
+    return null
+  }
+
+  regions.forEach((region) => {
+    region.countries?.forEach((c) => {
+      regionMap.set(c?.iso_2 ?? "", region)
+    })
+  })
+
+  return regionMap.get(code)
+}
