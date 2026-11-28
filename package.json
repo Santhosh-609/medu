@@ -13,7 +13,11 @@
     "test": "turbo test",
     "backend:seed": "turbo seed --filter=@scaper_choice/backend",
     "backend:dev": "turbo dev --filter=@scaper_choice/backend",
-    "storefront:dev": "turbo dev --filter=@scaper_choice/storefront"
+    "storefront:dev": "turbo dev --filter=@scaper_choice/storefront",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "db:dump": "bun run scripts/db-sync.ts dump",
+    "db:restore": "bun run scripts/db-sync.ts restore"
   },
   "devDependencies": {
     "@medusajs/eslint-plugin": "2.23.0",

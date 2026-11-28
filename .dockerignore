@@ -1,0 +1,12 @@
+.git
+db
+**/node_modules
+**/.medusa
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/.env
+**/.env.*
+*.log
+.DS_Store
