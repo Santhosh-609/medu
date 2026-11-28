@@ -27,7 +27,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: apps/backend/Dockerfile
+      dockerfile: backend/Dockerfile
     restart: unless-stopped
     depends_on:
       postgres:
@@ -50,7 +50,7 @@ services:
     ports:
       - "9001:9001"
     volumes:
-      - backend-uploads:/app/apps/backend/uploads
+      - backend-uploads:/app/backend/uploads
     healthcheck:
       test:
         - CMD-SHELL
@@ -61,14 +61,14 @@ services:
       start_period: 30s
     command: ["sh", "-c", "node ./node_modules/.bin/medusa db:migrate && cd .medusa/server && node ../../node_modules/.bin/medusa start"]
 
-  storefront:
+  frontend:
     build:
       context: .
-      dockerfile: apps/storefront/Dockerfile
+      dockerfile: frontend/Dockerfile
       args:
         # Vite inlines NEXT_PUBLIC_* into the browser bundle at build time, so
         # this must be the URL as seen from the host browser.
-        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${STOREFRONT_PUBLIC_BACKEND_URL:-http://localhost:9001}
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${FRONTEND_PUBLIC_BACKEND_URL:-http://localhost:9001}
         NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
         NEXT_PUBLIC_DEFAULT_REGION: ${NEXT_PUBLIC_DEFAULT_REGION:-in}
         NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-http://localhost:8001}

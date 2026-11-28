@@ -1,8 +1,8 @@
 {
-  "name": "@scaper_choice/storefront",
+  "name": "@scaper_choice/frontend",
   "version": "1.0.3",
   "private": true,
-  "description": "Vite + React storefront for Scaper Choice",
+  "description": "Vite+ React frontend for Scaper Choice",
   "keywords": [
     "scaper-choice",
     "vite",
@@ -12,7 +12,9 @@
     "dev": "bun run server/dev.ts",
     "build": "vp build",
     "start": "bun run server/index.ts",
-    "lint": "vp lint"
+    "lint": "vp lint",
+    "test": "vp test --passWithNoTests",
+    "check": "vp check"
   },
   "dependencies": {
     "@adyen/adyen-web": "^6.46.0",

@@ -4,7 +4,6 @@ db
 **/.medusa
 **/dist
 **/.next
-**/.turbo
 **/coverage
 **/.env
 **/.env.*

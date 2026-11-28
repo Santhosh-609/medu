@@ -129,7 +129,7 @@ export function unstable_rethrow(error: unknown) {
 
 /** The store has one region; keep the legacy param available to migrated code. */
 export const useParams = <T extends Record<string, string>>() =>
-  ({ countryCode: DEFAULT_COUNTRY_CODE, ...useRouterParams() }) as T
+  ({ countryCode: DEFAULT_COUNTRY_CODE, ...useRouterParams() }) as unknown as T
 export const usePathname = () => useLocation().pathname
 export const useSearchParams = () => {
   const search = useLocation().search

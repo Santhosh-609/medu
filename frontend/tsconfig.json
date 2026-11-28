@@ -37,7 +37,6 @@
   "exclude": [
     "node_modules",
     "dist",
-    ".turbo",
     "src/app",
     "src/middleware.ts"
   ]

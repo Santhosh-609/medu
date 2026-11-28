@@ -8,13 +8,13 @@ WORKDIR /app
 
 # Install dependencies from the workspace manifests so this layer is cached.
 COPY package.json bun.lock ./
-COPY apps/backend/package.json ./apps/backend/package.json
-COPY apps/storefront/package.json ./apps/storefront/package.json
+COPY backend/package.json ./backend/package.json
+COPY frontend/package.json ./frontend/package.json
 RUN bun install --frozen-lockfile
 
-COPY apps/backend ./apps/backend
+COPY backend ./backend
 
-WORKDIR /app/apps/backend
+WORKDIR /app/backend
 
 # Medusa reads the config while building; runtime values come from compose.
 ARG DATABASE_URL=postgres://postgres:postgres@postgres:5432/scaper_choice

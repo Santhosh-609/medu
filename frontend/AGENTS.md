@@ -1,6 +1,6 @@
-# Storefront (Vite+ / `vp` + React)
+# Frontend (Vite+ / `vp` + React)
 
-This storefront was migrated from Next.js App Router to Vite+ (https://viteplus.dev)
+This frontend was migrated from Next.js App Router to Vite+ (https://viteplus.dev)
 with `vp migrate`. Do not reintroduce Next.js imports as real dependencies —
 `next/*` is resolved through local compatibility shims in `src/vite-shims`.
 
