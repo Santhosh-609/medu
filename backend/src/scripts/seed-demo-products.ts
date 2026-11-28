@@ -71,13 +71,13 @@ const EXTRA_OPTIONS = [
 
 /** Scaper Choice product images, so the grid isn't full of placeholders. */
 const IMAGES = [
-  'http://localhost:8001/products/imgi_126_neo-xp.webp',
-  'http://localhost:8001/products/Neo-Helios-S3-Pro-Nano-8W.webp',
-  'http://localhost:8001/products/Chihiros-WRGBII-SLIM-EDITION.webp',
-  'http://localhost:8001/products/HW-604B-External-Filter.webp',
-  'http://localhost:8001/products/SUNSUN-XBL-300-HOB-filter-with-Skimmer.webp',
-  'http://localhost:8001/products/ADA-Aqua-Soil-Amazonia-Ver-2.webp',
-  'http://localhost:8001/products/2Hr-Aquarist-APT-Feast-Aquasoil-2Ltr.webp',
+  'http://localhost:8000/products/imgi_126_neo-xp.webp',
+  'http://localhost:8000/products/Neo-Helios-S3-Pro-Nano-8W.webp',
+  'http://localhost:8000/products/Chihiros-WRGBII-SLIM-EDITION.webp',
+  'http://localhost:8000/products/HW-604B-External-Filter.webp',
+  'http://localhost:8000/products/SUNSUN-XBL-300-HOB-filter-with-Skimmer.webp',
+  'http://localhost:8000/products/ADA-Aqua-Soil-Amazonia-Ver-2.webp',
+  'http://localhost:8000/products/2Hr-Aquarist-APT-Feast-Aquasoil-2Ltr.webp',
 ]
 
 type SharedOption = { id: string; title: string; values: string[] }

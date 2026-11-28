@@ -14,10 +14,10 @@ FROM deps AS builder
 COPY frontend ./frontend
 
 # Vite bakes NEXT_PUBLIC_* values into the browser bundle at build time.
-ARG NEXT_PUBLIC_MEDUSA_BACKEND_URL=http://localhost:9001
+ARG NEXT_PUBLIC_MEDUSA_BACKEND_URL=http://localhost:8001
 ARG NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=
 ARG NEXT_PUBLIC_DEFAULT_REGION=in
-ARG NEXT_PUBLIC_BASE_URL=http://localhost:8001
+ARG NEXT_PUBLIC_BASE_URL=http://localhost:8000
 ARG NEXT_PUBLIC_STRIPE_KEY=
 ARG NEXT_PUBLIC_MEDUSA_PAYMENTS_PUBLISHABLE_KEY=
 ARG NEXT_PUBLIC_ADYEN_CLIENT_KEY=
@@ -58,9 +58,9 @@ COPY --from=builder /app/frontend ./frontend
 
 WORKDIR /app/frontend
 
-ENV PORT=8001
+ENV PORT=8000
 
-EXPOSE 8001
+EXPOSE 8000
 
 # Bun serves the built SPA plus the Next.js-compatible route handlers.
 CMD ["bun", "run", "start"]

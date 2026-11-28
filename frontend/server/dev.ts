@@ -11,7 +11,7 @@ Bun.serve({
 console.log(`Endpoint server listening on http://localhost:${apiPort}`)
 
 const vite = Bun.spawn(
-  ["bun", "run", "vp", "dev", "--host", "0.0.0.0", "--port", "8001"],
+  ["bun", "run", "vp", "dev", "--host", "0.0.0.0", "--port", "8000"],
   { stdio: ["inherit", "inherit", "inherit"] }
 )
 

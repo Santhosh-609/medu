@@ -118,8 +118,8 @@ const restore = async () => {
     return
   }
 
-  console.log("Stopping backend and frontend...")
-  await run(["stop", "backend", "frontend"])
+  console.log("Stopping api and frontend...")
+  await run(["stop", "api", "frontend"])
 
   console.log(`Recreating ${DATABASE}...`)
   await postgres([

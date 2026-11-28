@@ -2,7 +2,7 @@ import path from "node:path"
 import { handleEndpoint } from "./endpoints"
 
 const dist = path.resolve(process.cwd(), "dist")
-const port = Number(process.env.PORT || 8001)
+const port = Number(process.env.PORT || 8000)
 
 const contentTypes: Record<string, string> = {
   ".html": "text/html; charset=utf-8",

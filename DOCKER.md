@@ -11,16 +11,20 @@ Services:
 
 | Service | URL | Notes |
 | --- | --- | --- |
-| Frontend | http://localhost:8001 | Vite+ SPA + Bun route handlers |
-| Medusa API / Admin | http://localhost:9001 / http://localhost:9001/app | Admin at `/app` |
+| Frontend | http://localhost:8000 | Vite+ SPA + Bun route handlers |
+| Medusa API / Admin | http://localhost:8001 / http://localhost:8001/app | Admin at `/app` |
 | Postgres | localhost:5432 | Database `scaper_choice` |
 | Redis | localhost:6379 | Session/cache store |
+
+Compose service / container names are `frontend`, `api`, `postgres` and
+`redis` (prefixed by the project name `scaper-choice`). The database volume is
+still named `backend-uploads` so existing data survives the service rename.
 
 Stop with `bun run docker:down`. Data lives in the Docker volumes `scaper-choice_postgres-data` and `scaper-choice_backend-uploads`; it is not in git.
 
 ## First-time setup on a new machine
 
-The catalog, region, store policies, and publishable API key are created automatically by `medusa db:migrate` when the backend starts. Product images are committed under `frontend/public/products/`.
+The catalog, region, store policies, and publishable API key are created automatically by `medusa db:migrate` when the API starts. Product images are committed under `frontend/public/products/`.
 
 Two things are per-environment:
 
@@ -35,7 +39,7 @@ Two things are per-environment:
    ```
 2. **Admin user** — create your own:
    ```bash
-   docker compose exec backend sh -c \
+   docker compose exec api sh -c \
      "node ./node_modules/.bin/medusa user -e you@example.com -p 'your-password'"
    ```
 

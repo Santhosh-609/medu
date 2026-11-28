@@ -2,6 +2,7 @@ name: scaper-choice
 
 services:
   postgres:
+    container_name: postgres
     image: postgres:15-alpine
     restart: unless-stopped
     environment:
@@ -19,12 +20,19 @@ services:
       retries: 10
 
   redis:
+    container_name: redis
     image: redis:7-alpine
     restart: unless-stopped
     ports:
       - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
-  backend:
+  api:
+    container_name: scaperchoice-api
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -36,7 +44,7 @@ services:
         condition: service_started
     environment:
       NODE_ENV: production
-      PORT: 9001
+      PORT: 8001
       MEDUSA_DISABLE_SECURE_COOKIES: 'true'
       # sslmode=disable is required for the local Postgres container (see the
       # Medusa Docker setup guide's databaseDriverOptions advice).
@@ -44,17 +52,17 @@ services:
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:-dev-only-change-this-jwt-secret}
       COOKIE_SECRET: ${COOKIE_SECRET:-dev-only-change-this-cookie-secret}
-      STORE_CORS: ${STORE_CORS:-http://localhost:8001}
-      ADMIN_CORS: ${ADMIN_CORS:-http://localhost:9001}
-      AUTH_CORS: ${AUTH_CORS:-http://localhost:9001,http://localhost:8001}
+      STORE_CORS: ${STORE_CORS:-http://localhost:8000}
+      ADMIN_CORS: ${ADMIN_CORS:-http://localhost:8001}
+      AUTH_CORS: ${AUTH_CORS:-http://localhost:8001,http://localhost:8000}
     ports:
-      - "9001:9001"
+      - "8001:8001"
     volumes:
       - backend-uploads:/app/backend/uploads
     healthcheck:
       test:
         - CMD-SHELL
-        - "bun -e \"fetch('http://127.0.0.1:9001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""
+        - "bun -e \"fetch('http://127.0.0.1:8001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""
       interval: 10s
       timeout: 5s
       retries: 10
@@ -62,37 +70,46 @@ services:
     command: ["sh", "-c", "node ./node_modules/.bin/medusa db:migrate && cd .medusa/server && node ../../node_modules/.bin/medusa start"]
 
   frontend:
+    container_name: scaperchoice-frontend
     build:
       context: .
       dockerfile: frontend/Dockerfile
       args:
         # Vite inlines NEXT_PUBLIC_* into the browser bundle at build time, so
         # this must be the URL as seen from the host browser.
-        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${FRONTEND_PUBLIC_BACKEND_URL:-http://localhost:9001}
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${FRONTEND_PUBLIC_BACKEND_URL:-http://localhost:8001}
         NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
         NEXT_PUBLIC_DEFAULT_REGION: ${NEXT_PUBLIC_DEFAULT_REGION:-in}
-        NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-http://localhost:8001}
+        NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-http://localhost:8000}
         NEXT_PUBLIC_STRIPE_KEY: ${NEXT_PUBLIC_STRIPE_KEY:-}
         NEXT_PUBLIC_MEDUSA_PAYMENTS_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PAYMENTS_PUBLISHABLE_KEY:-}
         NEXT_PUBLIC_ADYEN_CLIENT_KEY: ${NEXT_PUBLIC_ADYEN_CLIENT_KEY:-}
         NEXT_PUBLIC_ADYEN_ENVIRONMENT: ${NEXT_PUBLIC_ADYEN_ENVIRONMENT:-test}
     restart: unless-stopped
     depends_on:
-      - backend
+      - api
     environment:
-      PORT: 8001
+      PORT: 8000
       # Server-side route handlers run in Bun and read this at runtime, so they
       # use the compose network instead of the browser-facing URL above.
-      NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://backend:9001
+      NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://api:8001
       NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
       NEXT_PUBLIC_DEFAULT_REGION: ${NEXT_PUBLIC_DEFAULT_REGION:-in}
-      NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-http://localhost:8001}
+      NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-http://localhost:8000}
       NEXT_PUBLIC_STRIPE_KEY: ${NEXT_PUBLIC_STRIPE_KEY:-}
       NEXT_PUBLIC_MEDUSA_PAYMENTS_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PAYMENTS_PUBLISHABLE_KEY:-}
       NEXT_PUBLIC_ADYEN_CLIENT_KEY: ${NEXT_PUBLIC_ADYEN_CLIENT_KEY:-}
       NEXT_PUBLIC_ADYEN_ENVIRONMENT: ${NEXT_PUBLIC_ADYEN_ENVIRONMENT:-test}
     ports:
-      - "8001:8001"
+      - "8000:8000"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "bun -e \"fetch('http://127.0.0.1:8000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
 
 volumes:
   postgres-data:

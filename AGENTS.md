@@ -80,8 +80,8 @@ Run from the repo root unless noted. Root scripts delegate to `vp run`, which ru
 
 ```bash
 bun run dev             # all apps
-bun run backend:dev     # backend only (http://localhost:9001, admin at /app)
-bun run frontend:dev    # frontend only (http://localhost:8001)
+bun run backend:dev     # API only (http://localhost:8001, admin at /app)
+bun run frontend:dev    # frontend only (http://localhost:8000)
 ```
 
 ### Build

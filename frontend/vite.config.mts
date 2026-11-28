@@ -60,7 +60,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: "0.0.0.0",
-      port: 8001,
+      port: 8000,
       strictPort: true,
       // The original Next.js route handlers run in a small Bun process so
       // their `next/*` imports resolve through tsconfig paths.
@@ -79,7 +79,7 @@ export default defineConfig(({ mode }) => {
     },
     preview: {
       host: "0.0.0.0",
-      port: 8001,
+      port: 8000,
       strictPort: true,
     },
     build: {

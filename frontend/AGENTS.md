@@ -24,9 +24,9 @@ with `vp migrate`. Do not reintroduce Next.js imports as real dependencies —
 ## Commands
 
 ```powershell
-bun run dev      # Vite dev server on 8001 + endpoint middleware
+bun run dev      # Vite dev server on 8000 + endpoint middleware
 bun run build    # dist/
-bun run start    # Bun server on 8001 serving dist + endpoints
+bun run start    # Bun server on 8000 serving dist + endpoints
 ```
 
 ## Conventions

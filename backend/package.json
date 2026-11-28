@@ -13,8 +13,8 @@
   ],
   "scripts": {
     "build": "medusa build",
-    "start": "PORT=9001 medusa start",
-    "dev": "PORT=9001 medusa develop",
+    "start": "PORT=8001 medusa start",
+    "dev": "PORT=8001 medusa develop",
     "lint": "medusa lint",
     "seed": "medusa exec ./src/scripts/seed-demo-products.ts",
     "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit --passWithNoTests",

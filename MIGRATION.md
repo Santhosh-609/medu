@@ -121,9 +121,19 @@ Deleted: `turbo.json`, `.npmrc`, empty `apps/`.
 ## Phase 6 - Cutover and rollback
 
 - [x] Started the renamed stack with `docker compose up -d`.
-- [x] Re-ran smoke checks against live ports 8001 and 9001.
+- [x] Re-ran smoke checks against live ports 8000 (frontend) and 8001 (API).
 - [x] Previous images remain available for rollback.
 - [x] Documented rollback in `DOCKER.md`.
+
+## Follow-up: container and port rename
+
+After the restructure the compose services were renamed to `frontend`, `api`,
+`postgres` and `redis`, with `frontend` on port **8000** and the Medusa API on
+port **8001** (previously 8001/9001). All `NEXT_PUBLIC_*`, CORS, Dockerfile,
+dev-server and documentation URLs were updated, and the product image URLs in
+`db/seed.sql` and in the live database were rewritten from `localhost:8001` to
+`localhost:8000`. The `backend-uploads` volume name was intentionally kept so
+existing uploads are preserved.
 
 ## Risks
 

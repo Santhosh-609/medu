@@ -23,15 +23,15 @@ ARG COOKIE_SECRET=build-only-secret
 RUN DATABASE_URL="$DATABASE_URL" \
     JWT_SECRET="$JWT_SECRET" \
     COOKIE_SECRET="$COOKIE_SECRET" \
-    STORE_CORS=http://localhost:8001 \
-    ADMIN_CORS=http://localhost:9001 \
-    AUTH_CORS=http://localhost:9001 \
+    STORE_CORS=http://localhost:8000 \
+    ADMIN_CORS=http://localhost:8001 \
+    AUTH_CORS=http://localhost:8001 \
     node ./node_modules/.bin/medusa build
 
 ENV NODE_ENV=production \
-    PORT=9001
+    PORT=8001
 
-EXPOSE 9001
+EXPOSE 8001
 
 # The production admin build lives in .medusa/server/public/admin, so Medusa
 # must be started from that directory.

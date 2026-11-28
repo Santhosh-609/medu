@@ -60,7 +60,7 @@ export type CatalogProduct = {
   variants: CatalogVariant[];
 };
 
-const image = (file: string) => `http://localhost:8001/products/${file}`;
+const image = (file: string) => `http://localhost:8000/products/${file}`;
 
 export const AQUARIUM_PRODUCTS: CatalogProduct[] = [
   {
