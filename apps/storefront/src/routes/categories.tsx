@@ -23,7 +23,7 @@ async function loadCategory(
     return null
   }
 
-  const title = productCategory.name + " | Medusa Store"
+  const title = productCategory.name + " | Scaper Choice"
   const description = productCategory.description ?? `${title} category.`
 
   return { productCategory, title, description }
@@ -43,7 +43,7 @@ export default function CategoryPage() {
   )
 
   usePageMeta({
-    title: data ? `${data.title} | Medusa Store` : undefined,
+    title: data ? `${data.title} | Scaper Choice` : undefined,
     description: data?.description,
     canonical: data?.productCategory.handle,
   })

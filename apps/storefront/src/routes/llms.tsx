@@ -1,27 +1,17 @@
 import { useAsyncData } from "@/lib/use-async"
 import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
-import { listRegions } from "@lib/data/regions"
 import { UCP_MCP_PATH, UCP_REST_BASE_PATH } from "@lib/ucp/ucp"
-import {
-  getDefaultCountryCode,
-  listCountryCodes,
-  STORE_NAME,
-} from "@lib/util/site"
+import { STORE_NAME } from "@lib/util/site"
 import { useLocation } from "react-router-dom"
 
 async function loadLlms(origin: string) {
-  const [regions, categories, { collections }] = await Promise.all([
-    listRegions(),
+  const [categories, { collections }] = await Promise.all([
     listCategories({ fields: "name,handle,parent_category_id", limit: 50 }),
     listCollections({ fields: "title,handle", limit: "50" }),
   ])
 
-  const countries = listCountryCodes(regions)
-  const base = `${origin}/${getDefaultCountryCode(regions)}`
-  const currencies = Array.from(
-    new Set(regions.map((r) => r.currency_code?.toUpperCase()).filter(Boolean))
-  )
+  const base = origin
 
   const links = [
     ...categories
@@ -32,9 +22,9 @@ async function loadLlms(origin: string) {
 
   return `# ${STORE_NAME}
 
-> Online store. Ships to ${countries.length} countries. Prices in ${currencies.join(", ")}.
+> Online store. Ships across India. Prices in INR.
 
-URLs are prefixed with a two-letter country code that sets currency and pricing, for example \`${base}\`. Available country codes: ${countries.join(", ")}.
+URLs start at the site root, for example \`${base}\`.
 
 ## Shop
 - [All products](${base}/store)

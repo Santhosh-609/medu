@@ -1,16 +1,15 @@
 {
-  "name": "@dtc/backend",
+  "name": "@scaper_choice/backend",
   "version": "0.0.1",
-  "description": "A starter for Medusa projects.",
-  "author": "Medusa (https://medusajs.com)",
+  "description": "Commerce backend for Scaper Choice.",
+  "author": "Scaper Choice",
   "license": "MIT",
   "keywords": [
-    "sqlite",
     "postgres",
     "typescript",
     "ecommerce",
     "headless",
-    "medusa"
+    "scaper-choice"
   ],
   "scripts": {
     "build": "medusa build",

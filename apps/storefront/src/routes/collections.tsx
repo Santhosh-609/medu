@@ -27,7 +27,7 @@ async function loadCollection(
 
   return {
     collection,
-    title: `${collection.title} | Medusa Store`,
+    title: `${collection.title} | Scaper Choice`,
     description: `${collection.title} collection`,
   }
 }

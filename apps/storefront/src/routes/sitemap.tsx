@@ -1,7 +1,5 @@
 import { useAsyncData } from "@/lib/use-async"
 import { sdk } from "@lib/config"
-import { listRegions } from "@lib/data/regions"
-import { listCountryCodes } from "@lib/util/site"
 
 const STATIC_PATHS = [
   "",
@@ -36,8 +34,7 @@ const escapeXml = (value: string) =>
 async function loadSitemap(origin: string) {
   const query = { fields: "handle,updated_at", limit: PAGE_SIZE }
 
-  const [regions, products, categories, collections] = await Promise.all([
-    listRegions(),
+  const [products, categories, collections] = await Promise.all([
     listAll<Entry>((offset) =>
       sdk.store.product
         .list({ ...query, offset })
@@ -63,15 +60,13 @@ async function loadSitemap(origin: string) {
         lastModified: item.updated_at ? new Date(item.updated_at) : undefined,
       }))
 
-  const entries = listCountryCodes(regions).flatMap((countryCode) => {
-    const base = `${origin}/${countryCode}`
-    return [
-      ...STATIC_PATHS.map((path): SitemapEntry => ({ url: `${base}${path}` })),
-      ...toEntries(base, "products", products),
-      ...toEntries(base, "categories", categories),
-      ...toEntries(base, "collections", collections),
-    ]
-  })
+  const base = origin
+  const entries = [
+    ...STATIC_PATHS.map((path): SitemapEntry => ({ url: `${base}${path}` })),
+    ...toEntries(base, "products", products),
+    ...toEntries(base, "categories", categories),
+    ...toEntries(base, "collections", collections),
+  ]
 
   const urls = entries
     .map((entry) => {

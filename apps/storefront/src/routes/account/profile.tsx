@@ -25,7 +25,7 @@ export default function Profile() {
 
   usePageMeta({
     title: "Profile",
-    description: "View and edit your Medusa Store profile.",
+    description: "View and edit your Scaper Choice profile.",
   })
 
   if (!customer) return <Login />

@@ -69,14 +69,15 @@ const EXTRA_OPTIONS = [
   { title: 'Sleeve', values: ['Short', 'Long'] },
 ]
 
-/** Real Medusa demo images, so the grid isn't full of placeholders. */
+/** Scaper Choice product images, so the grid isn't full of placeholders. */
 const IMAGES = [
-  'https://medusa-public-images.s3.eu-west-1.amazonaws.com/tee-black-front.png',
-  'https://medusa-public-images.s3.eu-west-1.amazonaws.com/tee-white-front.png',
-  'https://medusa-public-images.s3.eu-west-1.amazonaws.com/sweatshirt-vintage-front.png',
-  'https://medusa-public-images.s3.eu-west-1.amazonaws.com/sweatpants-gray-front.png',
-  'https://medusa-public-images.s3.eu-west-1.amazonaws.com/shorts-vintage-front.png',
-  'https://medusa-public-images.s3.eu-west-1.amazonaws.com/coffee-mug.png',
+  'http://localhost:8001/products/imgi_126_neo-xp.webp',
+  'http://localhost:8001/products/Neo-Helios-S3-Pro-Nano-8W.webp',
+  'http://localhost:8001/products/Chihiros-WRGBII-SLIM-EDITION.webp',
+  'http://localhost:8001/products/HW-604B-External-Filter.webp',
+  'http://localhost:8001/products/SUNSUN-XBL-300-HOB-filter-with-Skimmer.webp',
+  'http://localhost:8001/products/ADA-Aqua-Soil-Amazonia-Ver-2.webp',
+  'http://localhost:8001/products/2Hr-Aquarist-APT-Feast-Aquasoil-2Ltr.webp',
 ]
 
 type SharedOption = { id: string; title: string; values: string[] }

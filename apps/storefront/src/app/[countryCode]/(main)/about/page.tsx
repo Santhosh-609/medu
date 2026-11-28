@@ -5,7 +5,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 export const metadata: Metadata = {
   title: "About us",
-  description: "The story behind VideoLinks.",
+  description: "The story behind Scaper Choice.",
 }
 
 const VALUES = [
@@ -15,7 +15,7 @@ const VALUES = [
   },
   {
     title: "Expert guidance",
-    body: "Our team lives and breathes cameras and lenses, and we are happy to help you choose.",
+    body: "Our team lives and breathes aquariums and planted tanks, and we are happy to help you choose.",
   },
   {
     title: "Reliable support",
@@ -31,8 +31,8 @@ export default function AboutPage() {
         Built for people who care about the gear they use.
       </h1>
       <p className="mt-5 max-w-2xl text-base leading-8 text-ink-2">
-        VideoLinks started with a simple idea: buying cameras and lenses should
-        feel as considered as using them. We bring together genuine products,
+        Scaper Choice started with a simple idea: building a planted aquarium should
+        feel as considered as enjoying it. We bring together genuine products,
         honest advice and support that does not end at checkout.
       </p>
 

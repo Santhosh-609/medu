@@ -81,7 +81,7 @@ export default function Footer() {
         <div>
           <h3 className="mb-4 font-body text-base font-bold">Customer Care</h3>
           <p className="text-sm text-white/70">+91 95263 24888</p>
-          <p className="mb-5 text-sm text-white/70">contact@videolinks.com</p>
+          <p className="mb-5 text-sm text-white/70">contact@scaper_choice.local</p>
           <div className="flex gap-3">
             <a
               href="https://instagram.com"
@@ -121,11 +121,11 @@ export default function Footer() {
       )}
 
       <div className="content-container border-t border-white/10 py-6 text-center text-xs text-white/50 sm:text-left">
-        © VideoLinks 2026. All Rights Reserved.
+        © Scaper Choice 2026. All Rights Reserved.
       </div>
 
       <div className="overflow-hidden px-4 sm:px-8" aria-hidden="true">
-        <div className="footer-wordmark mx-auto max-w-site">Scaper Choi</div>
+        <div className="footer-wordmark mx-auto max-w-site">Scaper Choice</div>
       </div>
     </footer>
   )

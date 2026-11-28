@@ -28,7 +28,7 @@ export const UCP_CART_FIELDS =
   "id,email,currency_code,region_id,completed_at,metadata,*items,+items.subtotal,+items.total,item_subtotal,discount_total,shipping_total,tax_total,total,*region.countries,*shipping_address"
 
 const minorUnitDigits = (currency: string) =>
-  new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
+  new Intl.NumberFormat("en-IN", { style: "currency", currency }).resolvedOptions()
     .maximumFractionDigits ?? 2
 
 /** Converts a Medusa amount (major units) to UCP minor units. */
@@ -200,4 +200,4 @@ export const cartCountryCode = (cart: HttpTypes.StoreCart) =>
   ).toLowerCase()
 
 export const cartContinueUrl = (origin: string, cart: HttpTypes.StoreCart) =>
-  `${origin}/${cartCountryCode(cart)}/cart/resume/${cart.id}`
+  `${origin}/cart/resume/${cart.id}`

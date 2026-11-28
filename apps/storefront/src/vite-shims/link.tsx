@@ -1,6 +1,10 @@
 import React from "react"
 import { Link as RouterLink } from "react-router-dom"
 
+import { normalizeHref } from "@lib/util/url"
+
+import { prepareLinkScroll } from "./navigation"
+
 type LinkProps = {
   href: string
   children?: React.ReactNode
@@ -16,11 +20,32 @@ type LinkProps = {
   [key: string]: unknown
 }
 
-export default function Link({ href, prefetch: _prefetch, passHref: _passHref, scroll: _scroll, legacyBehavior: _legacyBehavior, ...props }: LinkProps) {
+export default function Link({
+  href,
+  scroll,
+  onClick,
+  prefetch: _prefetch,
+  passHref: _passHref,
+  legacyBehavior: _legacyBehavior,
+  ...props
+}: LinkProps) {
+  const handleClick: React.MouseEventHandler<HTMLAnchorElement> = (event) => {
+    prepareLinkScroll(scroll)
+    onClick?.(event)
+  }
+
   if (/^(https?:|mailto:|tel:|#)/i.test(href)) {
-    const anchorProps = { ...props, href } as React.AnchorHTMLAttributes<HTMLAnchorElement>
+    const anchorProps = {
+      ...props,
+      href,
+      onClick: handleClick,
+    } as React.AnchorHTMLAttributes<HTMLAnchorElement>
     return <a {...anchorProps} />
   }
-  const linkProps = { ...props, to: href } as React.ComponentProps<typeof RouterLink>
+  const linkProps = {
+    ...props,
+    to: normalizeHref(href),
+    onClick: handleClick,
+  } as React.ComponentProps<typeof RouterLink>
   return <RouterLink {...linkProps} />
 }

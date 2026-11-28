@@ -3,7 +3,7 @@
 @import "tailwindcss/utilities";
 
 /* ============================================================
-   SINGLE SOURCE OF TRUTH — VideoLinks design tokens
+   SINGLE SOURCE OF TRUTH — Scaper Choice design tokens
    Tailwind utilities are generated from these in tailwind.config.js
    ============================================================ */
 :root {
@@ -233,7 +233,7 @@ body {
 }
 
 /* Bridge the untouched Medusa modules (cart, checkout, account) onto the
-   VideoLinks palette without editing those modules. */
+   Scaper Choice palette without editing those modules. */
 .bg-ui-bg-base {
   background-color: rgb(var(--vl-card));
 }

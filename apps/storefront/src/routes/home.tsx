@@ -19,19 +19,19 @@ const REVIEWS = [
     quote:
       "The ordering experience was effortless and the product arrived exactly as described. Genuine quality, every time.",
     name: "Priya Raman",
-    place: "Austin, TX",
+    place: "Coimbatore, TN",
   },
   {
     quote:
       "Delivery was booked within a day and the team followed up until everything was perfect. I'll be back for more.",
     name: "Daniel Okafor",
-    place: "Brooklyn, NY",
+    place: "Chennai, TN",
   },
   {
     quote:
       "Excellent guidance before I bought, and the packaging was spotless. This is how a store should feel.",
     name: "Hannah Becker",
-    place: "Portland, OR",
+    place: "Bengaluru, KA",
   },
 ]
 
@@ -74,9 +74,9 @@ export default function Home() {
   const { data, loading } = useAsyncData(() => loadHome(countryCode), [countryCode])
 
   usePageMeta({
-    title: "VideoLinks – Premium Camera Store",
+    title: "Scaper Choice – Aquarium & Planted Tank Store",
     description:
-      "Premium cameras, lenses and photography gear — genuine products, expert guidance and reliable support.",
+      "Aquarium lights, filters and planted-tank substrates — genuine products, expert guidance and reliable support.",
   })
 
   if (loading || !data) return <div className="content-container py-20" />

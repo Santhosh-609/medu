@@ -20,21 +20,17 @@ const NAV = [
 
 function Logo() {
   return (
-    <span className="flex items-center gap-2.5" aria-label="VideoLinks">
-      <svg viewBox="0 0 32 32" className="h-7 w-7 shrink-0" aria-hidden="true">
-        <path
-          d="M16 1.8 28.3 8.9v14.2L16 30.2 3.7 23.1V8.9L16 1.8Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinejoin="round"
-        />
-        <path d="m8 11 8 13 8-13h-5l-3 5.2L13 11H8Z" fill="currentColor" />
-      </svg>
-      <span className="font-display text-[19px] font-bold tracking-[-0.04em] text-ink sm:text-[22px]">
-        Video<span className="text-blue">Links</span>
-      </span>
-    </span>
+    <picture className="flex shrink-0 items-center" aria-label="Scaper Choice">
+      <source
+        media="(prefers-color-scheme: dark)"
+        srcSet="/logo/scaper-choice-white.svg"
+      />
+      <img
+        src="/logo/scaper-choice-black.svg"
+        alt="Scaper Choice"
+        className="h-6 w-auto max-w-[170px] object-contain sm:h-7 sm:max-w-[190px]"
+      />
+    </picture>
   )
 }
 
@@ -62,10 +58,8 @@ export default function Header({
   }, [pathname])
 
   const isActive = (href: string) => {
-    const withoutLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "") || "/"
-    return href === "/"
-      ? withoutLocale === "/"
-      : withoutLocale.startsWith(href)
+    const path = pathname || "/"
+    return href === "/" ? path === "/" : path.startsWith(href)
   }
 
   return (
@@ -82,7 +76,7 @@ export default function Header({
           <LocalizedClientLink
             href="/"
             className="shrink-0"
-            aria-label="VideoLinks home"
+            aria-label="Scaper Choice home"
             data-testid="nav-store-link"
           >
             <Logo />

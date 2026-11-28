@@ -1,10 +1,10 @@
 {
-  "name": "@dtc/storefront",
+  "name": "@scaper_choice/storefront",
   "version": "1.0.3",
   "private": true,
-  "description": "Vite + React storefront for the Medusa V2 backend (migrated from Next.js)",
+  "description": "Vite + React storefront for Scaper Choice",
   "keywords": [
-    "medusa-storefront",
+    "scaper-choice",
     "vite",
     "react"
   ],

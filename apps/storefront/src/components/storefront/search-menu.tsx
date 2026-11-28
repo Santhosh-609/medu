@@ -13,11 +13,11 @@ import { getProductPrice } from "@lib/util/get-product-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const POPULAR = [
-  { label: "T-shirts", term: "tee" },
-  { label: "Hoodies", term: "hoodie" },
-  { label: "Sweatshirts", term: "sweatshirt" },
-  { label: "Accessories", term: "mug" },
-  { label: "Basics", term: "basics" },
+  { label: "LED Lights", term: "light" },
+  { label: "Canister Filters", term: "filter" },
+  { label: "Aquasoil", term: "soil" },
+  { label: "Planted Tanks", term: "planted" },
+  { label: "Nano Tanks", term: "nano" },
   { label: "New in", term: "new" },
 ]
 

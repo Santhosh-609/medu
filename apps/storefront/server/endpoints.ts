@@ -7,6 +7,7 @@
  * markdown, llms.txt, sitemap, robots and UCP endpoints.
  */
 import "./load-env"
+import { DEFAULT_COUNTRY_CODE } from "../src/lib/util/url"
 import { getServerSetCookies, setServerRequest } from "../src/vite-shims/headers"
 import { NextRequest } from "../src/vite-shims/server"
 
@@ -67,25 +68,25 @@ const matchRoute = (request: Request): Match | null => {
 
   const parts = p.split("/").filter(Boolean)
 
-  if (parts[0]?.length === 2 && parts[1] === "cart" && parts[2] === "add") {
+  if (parts[0] === "cart" && parts[1] === "add") {
     return {
       module: cartAdd as any,
       method,
-      params: { countryCode: parts[0] },
+      params: { countryCode: DEFAULT_COUNTRY_CODE },
     }
   }
-  if (parts[0]?.length === 2 && parts[1] === "cart" && parts[2] === "resume" && parts[3]) {
+  if (parts[0] === "cart" && parts[1] === "resume" && parts[2]) {
     return {
       module: cartResume as any,
       method,
-      params: { countryCode: parts[0], cartId: decodeURIComponent(parts[3]) },
+      params: { countryCode: DEFAULT_COUNTRY_CODE, cartId: decodeURIComponent(parts[2]) },
     }
   }
-  if (parts[0]?.length === 2 && parts[1] === "products" && parts[2]?.endsWith(".md")) {
+  if (parts[0] === "products" && parts[1]?.endsWith(".md")) {
     return {
       module: productMarkdown as any,
       method,
-      params: { countryCode: parts[0], handle: decodeURIComponent(parts[2].slice(0, -3)) },
+      params: { countryCode: DEFAULT_COUNTRY_CODE, handle: decodeURIComponent(parts[1].slice(0, -3)) },
     }
   }
   if (parts[0] === "buy" && parts[1]) {

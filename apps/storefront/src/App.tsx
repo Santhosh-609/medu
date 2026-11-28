@@ -3,9 +3,8 @@ import {
   Route,
   Routes,
 } from "react-router-dom"
-import { RouterBridge } from "./vite-shims/navigation"
+import { RouterBridge, ScrollToTop } from "./vite-shims/navigation"
 import RouteErrorBoundary from "./routes/error-boundary"
-import CountryRedirect from "./routes/country-redirect"
 import MainLayout from "./routes/main-layout"
 import CheckoutLayout from "./routes/checkout-layout"
 import NotFound from "./routes/not-found"
@@ -46,18 +45,18 @@ export default function App() {
   return (
     <BrowserRouter>
       <RouterBridge />
+      <ScrollToTop />
       <RouteErrorBoundary>
         <Routes>
-          <Route path="/" element={<CountryRedirect />} />
           <Route path="/llms.txt" element={<Llms />} />
           <Route path="/sitemap.xml" element={<Sitemap />} />
           <Route path="/robots.txt" element={<Robots />} />
 
-          <Route path="/:countryCode/checkout" element={<CheckoutLayout />}>
+          <Route path="/checkout" element={<CheckoutLayout />}>
             <Route index element={<Checkout />} />
           </Route>
 
-          <Route path="/:countryCode" element={<MainLayout />}>
+          <Route path="/" element={<MainLayout />}>
             <Route index element={<Home />} />
             <Route path="shop" element={<Shop />} />
             <Route path="search" element={<Search />} />
@@ -92,8 +91,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
 
-          {/* Unknown paths without a country prefix get the middleware behaviour. */}
-          <Route path="*" element={<CountryRedirect />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </RouteErrorBoundary>
     </BrowserRouter>

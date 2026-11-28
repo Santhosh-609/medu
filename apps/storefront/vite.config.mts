@@ -72,8 +72,9 @@ export default defineConfig(({ mode }) => {
         "/llms.txt": "http://localhost:8002",
         "/sitemap.xml": "http://localhost:8002",
         "/robots.txt": "http://localhost:8002",
-        "^/[a-z]{2}/cart/(add|resume)": "http://localhost:8002",
-        "^/[a-z]{2}/products/[^/]+\\.md$": "http://localhost:8002",
+        "/cart/add": "http://localhost:8002",
+        "/cart/resume": "http://localhost:8002",
+        "^/products/[^/]+\\.md$": "http://localhost:8002",
       },
     },
     preview: {

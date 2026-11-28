@@ -1,5 +1,7 @@
 import { useEffect } from "react"
 
+import { normalizeUrl } from "@lib/util/url"
+
 type PageMeta = {
   title?: string
   description?: string
@@ -47,18 +49,18 @@ export function usePageMeta(meta: PageMeta) {
   useEffect(() => {
     if (title) document.title = title
     if (description) setMeta('meta[name="description"]', "name", "description", description)
-    if (canonical) setLink("canonical", canonical)
+    if (canonical) setLink("canonical", normalizeUrl(canonical))
     if (languages) {
       Object.entries(languages).forEach(([lang, href]) =>
-        setLink("alternate", href, { hreflang: lang })
+        setLink("alternate", normalizeUrl(href), { hreflang: lang })
       )
     }
-    if (markdown) setLink("alternate", markdown, { type: "text/markdown" })
+    if (markdown) setLink("alternate", normalizeUrl(markdown), { type: "text/markdown" })
     if (openGraph) {
       if (openGraph.title) setMeta('meta[property="og:title"]', "property", "og:title", openGraph.title)
       if (openGraph.description)
         setMeta('meta[property="og:description"]', "property", "og:description", openGraph.description)
-      if (openGraph.url) setMeta('meta[property="og:url"]', "property", "og:url", openGraph.url)
+      if (openGraph.url) setMeta('meta[property="og:url"]', "property", "og:url", normalizeUrl(openGraph.url))
       if (imageKey) setMeta('meta[property="og:image"]', "property", "og:image", imageKey.split("|")[0])
     }
     if (robots) {

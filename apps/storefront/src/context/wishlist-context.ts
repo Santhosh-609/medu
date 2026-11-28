@@ -18,6 +18,6 @@ export type WishlistContextValue = {
   clear: () => void
 }
 
-export const WISHLIST_STORAGE_KEY = "videolinks-wishlist-v1"
+export const WISHLIST_STORAGE_KEY = "scaper_choice-wishlist-v1"
 
 export const WishlistContext = createContext<WishlistContextValue | null>(null)

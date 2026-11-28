@@ -1,6 +1,7 @@
 import { HttpTypes } from "@medusajs/types"
 import { isVariantInStock } from "./inventory"
 import { STORE_NAME } from "./site"
+import { normalizeUrl } from "./url"
 import {
   buildReturnPolicy,
   buildShippingDetails,
@@ -27,6 +28,7 @@ export const buildProductStructuredData = ({
   productUrl: string
 }) => {
   const currency = region.currency_code.toUpperCase()
+  const canonicalUrl = normalizeUrl(productUrl)
   const images = (product.images ?? [])
     .map((image) => image.url)
     .filter(Boolean)
@@ -69,8 +71,8 @@ export const buildProductStructuredData = ({
       image: images,
       brand,
       sku: variants[0]?.sku || undefined,
-      url: productUrl,
-      offers: variants[0] ? buildOffer(variants[0], productUrl) : undefined,
+      url: canonicalUrl,
+      offers: variants[0] ? buildOffer(variants[0], canonicalUrl) : undefined,
     }
   }
 
@@ -81,11 +83,11 @@ export const buildProductStructuredData = ({
     description,
     image: images,
     brand,
-    url: productUrl,
+    url: canonicalUrl,
     productGroupID: product.id,
     variesBy: (product.options ?? []).map((option) => option.title),
     hasVariant: variants.map((variant) => {
-      const variantUrl = `${productUrl}?v_id=${variant.id}`
+      const variantUrl = `${canonicalUrl}?v_id=${variant.id}`
       return {
         "@type": "Product",
         name: `${product.title} - ${variant.title}`,

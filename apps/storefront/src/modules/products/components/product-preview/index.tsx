@@ -3,7 +3,7 @@ import { useAsyncData } from "@/lib/use-async"
 import { HttpTypes } from "@medusajs/types"
 
 /** Kept as the product-grid entry point used by Medusa's paginated grids,
- *  now delegating to the single shared VideoLinks product card. */
+ *  now delegating to the single shared Scaper Choice product card. */
 async function loadProductPreview({ product }: { product: HttpTypes.StoreProduct }) {
   return { product }
 }
