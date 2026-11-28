@@ -1,6 +1,6 @@
 import { Button, Container, Text } from "@modules/common/components/ui"
 import { useAsyncData } from "@/lib/use-async"
-import { cookies as nextCookies } from "next/headers"
+import { cookies as nextCookies } from "@/lib/data/cookies"
 
 async function loadProductOnboardingCta() {
   const cookies = await nextCookies()

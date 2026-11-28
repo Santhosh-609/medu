@@ -1,7 +1,7 @@
 "use client"
 
-import { HttpTypes } from "@medusajs/types"
-import { useSearchParams } from "next/navigation"
+import { HttpTypes } from "@/types/domain"
+import { useSearchParams } from "@/lib/router"
 import { useEffect, useMemo, useState } from "react"
 import ImageGallery from "."
 

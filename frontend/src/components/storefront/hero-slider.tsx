@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Image from "next/image"
+import Image from "@/components/ui/image"
 
 import { buttonVariants } from "@/components/ui"
 import { cn } from "@/lib/cn"

@@ -27,7 +27,7 @@ Medusa DTC Starter — a Bun workspace monorepo with a Medusa backend (`@medusaj
 | Admin widgets / pages | `backend/src/admin/` | `@medusajs/admin-sdk`, `@medusajs/ui`, `@medusajs/icons` |
 | Module/plugin config | `backend/medusa-config.ts` | `@medusajs/framework` |
 | Tests | `backend/integration-tests/`, `src/**/__tests__/` | `@medusajs/test-utils` |
-| Frontend API calls | `frontend/src/lib/data/` | `@medusajs/js-sdk`, `@medusajs/types` (`HttpTypes`) |
+| Frontend API calls | `frontend/src/lib/data/`, `frontend/src/lib/api/client.ts` | local `fetch` client |
 | Frontend UI | `frontend/src/modules/<feature>/`, routes in `src/routes/` | `@medusajs/ui` |
 | Lint failure | the flagged file | `@medusajs/eslint-plugin` |
 
@@ -50,20 +50,19 @@ Medusa DTC Starter — a Bun workspace monorepo with a Medusa backend (`@medusaj
 │       ├── search/               # Product search index definition
 │       ├── subscribers/          # Event subscribers
 │       └── workflows/            # Workflows and workflow steps
-├── frontend/                     # Vite+ React SPA (@scaper_choice/frontend)
-│   ├── server/                   # Bun endpoint + dev servers
+├── frontend/                     # Pure Vite+ React SPA (@scaper_choice/frontend)
+│   ├── nginx.conf                # Static SPA serving in Docker
 │   └── src/
-│       ├── app/                  # Original Next.js files kept as reference (not built)
-│       ├── routes/               # React Router pages used by the Vite+ build
-│       ├── vite-shims/           # next/* compatibility shims
-│       ├── lib/data/             # Medusa API calls (js-sdk)
+│       ├── routes/               # React Router pages
+│       ├── lib/api/              # Neutral fetch client for the Store API
+│       ├── lib/data/             # Domain data functions
 │       └── modules/              # Feature UI: cart, checkout, products, account, order...
 ├── db/seed.sql                   # Sanitized database snapshot
 ├── scripts/db-sync.ts            # Root database dump/restore tooling
 ├── package.json                  # Bun workspaces, catalog, root scripts
 ├── vite.config.ts                # Vite+ root toolchain: fmt, lint overrides, run tasks
-├── docker-compose.yml            # frontend, backend, postgres, redis
-└── MIGRATION.md                  # Repository restructure checklist
+├── docker-compose.yml            # frontend, api, postgres, redis
+└── docs/DOCKER.md                # Docker workflow and rollback guide
 ```
 
 Each app can have its own nested `AGENTS.md`; agents read the nearest one in the directory tree, so put app-specific context there rather than expanding this file.
@@ -146,7 +145,7 @@ Most useful for this project:
 | `@medusajs/core-flows` | Prebuilt workflows/steps and their hooks — reuse these instead of calling module services directly |
 | `@medusajs/<module>` (`product`, `cart`, `order`, `pricing`, `inventory`, `payment`, `fulfillment`, ...) | That commerce module's data models, service methods, and gotchas |
 | `@medusajs/admin-sdk`, `@medusajs/ui`, `@medusajs/icons` | Admin widgets/routes and UI components |
-| `@medusajs/js-sdk`, `@medusajs/types` | Frontend client config, store/auth namespaces, `HttpTypes` |
+| `@medusajs/js-sdk`, `@medusajs/types` | Backend-side Medusa APIs only; frontend uses local types |
 | `@medusajs/test-utils` | `medusaIntegrationTestRunner`, `moduleIntegrationTestRunner` |
 | `@medusajs/eslint-plugin` | What each `@medusajs/*` lint rule enforces and how to fix it |
 | `@medusajs/cli` | `medusa` commands (`db:*`, `exec`, `user`, `build`) |
@@ -214,7 +213,7 @@ claude mcp add --transport http medusa-cloud https://cloud.medusajs.com/mcp # or
 - Editing a custom module's model without running `bun exec medusa db:generate <module>` — the migration is missing and the change silently never applies.
 - Writing raw SQL or importing DB clients directly in the backend instead of going through module services / workflows.
 - Guessing a Medusa API signature from memory when the package's `AGENTS.md` or the MCP server is available.
-- Calling the Medusa API from the frontend without `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`; requests fail with a publishable-key error, not an obvious 401.
+- Calling the Medusa API from the frontend without `VITE_STORE_API_KEY`; requests fail with a publishable-key error, not an obvious 401.
 - Running the test task without a reachable PostgreSQL — integration suites need a live DB.
 - Silencing `@medusajs/*` ESLint rules instead of fixing the underlying pattern.
 

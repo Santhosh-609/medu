@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import Image from "@/components/ui/image"
 import type { Hit as HitType } from "instantsearch.js"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"

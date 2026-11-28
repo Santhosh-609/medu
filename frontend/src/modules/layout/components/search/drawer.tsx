@@ -1,7 +1,7 @@
 "use client"
 
 import { Dialog, Transition } from "@headlessui/react"
-import { XMark } from "@medusajs/icons"
+import { XMark } from "@/components/icons"
 import React, { Fragment } from "react"
 
 type SearchDrawerProps = {

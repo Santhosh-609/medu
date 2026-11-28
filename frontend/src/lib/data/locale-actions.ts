@@ -1,9 +1,7 @@
-// @ts-nocheck
-"use server"
 
-import { sdk } from "@lib/config"
-import { revalidateTag } from "next/cache"
-import { cookies as nextCookies } from "next/headers"
+import { commerce } from "@/lib/api/client"
+import { revalidateTag } from "@/lib/cache"
+import { cookies as browserCookies } from "@/lib/data/cookies"
 import { getAuthHeaders, getCacheTag, getCartId } from "./cookies"
 
 const LOCALE_COOKIE_NAME = "_medusa_locale"
@@ -13,7 +11,7 @@ const LOCALE_COOKIE_NAME = "_medusa_locale"
  */
 export const getLocale = async (): Promise<string | null> => {
   try {
-    const cookies = await nextCookies()
+    const cookies = await browserCookies()
     return cookies.get(LOCALE_COOKIE_NAME)?.value ?? null
   } catch {
     return null
@@ -24,12 +22,12 @@ export const getLocale = async (): Promise<string | null> => {
  * Sets the locale cookie
  */
 export const setLocaleCookie = async (locale: string) => {
-  const cookies = await nextCookies()
+  const cookies = await browserCookies()
   cookies.set(LOCALE_COOKIE_NAME, locale, {
     maxAge: 60 * 60 * 24 * 365, // 1 year
     httpOnly: false, // Allow client-side access
     sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
+    secure: import.meta.env.PROD,
   })
 }
 
@@ -47,7 +45,7 @@ export const updateLocale = async (localeCode: string): Promise<string> => {
       ...(await getAuthHeaders()),
     }
 
-    await sdk.store.cart.update(cartId, { locale: localeCode }, {}, headers)
+    await commerce.store.cart.update(cartId, { locale: localeCode }, {}, headers)
 
     const cartCacheTag = await getCacheTag("carts")
     if (cartCacheTag) {

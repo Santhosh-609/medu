@@ -7,8 +7,8 @@ import ProductTabs from "@modules/products/components/product-tabs"
 import RelatedProducts from "@modules/products/components/related-products"
 import ProductInfo from "@modules/products/templates/product-info"
 import SkeletonRelatedProducts from "@modules/skeletons/templates/skeleton-related-products"
-import { notFound } from "next/navigation"
-import { HttpTypes } from "@medusajs/types"
+import { notFound } from "@/lib/router"
+import { HttpTypes } from "@/types/domain"
 
 type ProductTemplateProps = {
   product: HttpTypes.StoreProduct

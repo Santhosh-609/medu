@@ -3,8 +3,8 @@
 import { Heading, Text, clx } from "@modules/common/components/ui"
 
 import PaymentButton from "../payment-button"
-import { useSearchParams } from "next/navigation"
-import { HttpTypes } from "@medusajs/types"
+import { useSearchParams } from "@/lib/router"
+import { HttpTypes } from "@/types/domain"
 
 const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
   const searchParams = useSearchParams()

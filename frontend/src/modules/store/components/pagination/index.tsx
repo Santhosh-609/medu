@@ -1,7 +1,7 @@
 "use client"
 
 import { clx } from "@modules/common/components/ui"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "@/lib/router"
 
 export function Pagination({
   page,
@@ -57,7 +57,7 @@ export function Pagination({
 
   // Function to render page buttons based on the current page and total pages
   const renderPageButtons = () => {
-    const buttons = []
+    const buttons: any[] = []
 
     if (totalPages <= 7) {
       // Show all pages

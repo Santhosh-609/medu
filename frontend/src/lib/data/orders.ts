@@ -1,10 +1,8 @@
-// @ts-nocheck
-"use server"
 
-import { sdk } from "@lib/config"
+import { commerce } from "@/lib/api/client"
 import medusaError from "@lib/util/medusa-error"
 import { getAuthHeaders, getCacheOptions } from "./cookies"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 
 export const retrieveOrder = async (id: string) => {
   const headers = {
@@ -15,7 +13,7 @@ export const retrieveOrder = async (id: string) => {
     ...(await getCacheOptions("orders")),
   }
 
-  return sdk.client
+  return commerce.client
     .fetch<HttpTypes.StoreOrderResponse>(`/store/orders/${id}`, {
       method: "GET",
       query: {
@@ -43,7 +41,7 @@ export const listOrders = async (
     ...(await getCacheOptions("orders")),
   }
 
-  return sdk.client
+  return commerce.client
     .fetch<HttpTypes.StoreOrderListResponse>(`/store/orders`, {
       method: "GET",
       query: {
@@ -81,7 +79,7 @@ export const createTransferRequest = async (
 
   const headers = await getAuthHeaders()
 
-  return await sdk.store.order
+  return await commerce.store.order
     .requestTransfer(
       id,
       {},
@@ -97,7 +95,7 @@ export const createTransferRequest = async (
 export const acceptTransferRequest = async (id: string, token: string) => {
   const headers = await getAuthHeaders()
 
-  return await sdk.store.order
+  return await commerce.store.order
     .acceptTransfer(id, { token }, {}, headers)
     .then(({ order }) => ({ success: true, error: null, order }))
     .catch((err) => ({ success: false, error: err.message, order: null }))
@@ -106,7 +104,7 @@ export const acceptTransferRequest = async (id: string, token: string) => {
 export const declineTransferRequest = async (id: string, token: string) => {
   const headers = await getAuthHeaders()
 
-  return await sdk.store.order
+  return await commerce.store.order
     .declineTransfer(id, { token }, {}, headers)
     .then(({ order }) => ({ success: true, error: null, order }))
     .catch((err) => ({ success: false, error: err.message, order: null }))

@@ -1,6 +1,6 @@
 "use client"
 
-import { XMarkMini } from "@medusajs/icons"
+import { XMarkMini } from "@/components/icons"
 import { useClearRefinements, useCurrentRefinements } from "react-instantsearch"
 
 import { indexedCurrency, priceAttribute } from "@lib/search-client"

@@ -1,7 +1,7 @@
 import { retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
 import CartTemplate from "@modules/cart/templates"
-import { notFound } from "next/navigation"
+import { notFound } from "@/lib/router"
 import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
 

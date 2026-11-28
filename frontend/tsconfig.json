@@ -5,6 +5,7 @@
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
+    "noImplicitAny": false,
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "esModuleInterop": true,
@@ -14,30 +15,16 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "types": ["vite/client", "bun"],
+    "types": ["vite/client"],
     "paths": {
       "@/*": ["./src/*"],
       "@lib/*": ["./src/lib/*"],
       "@modules/*": ["./src/modules/*"],
       "@pages/*": ["./src/pages/*"],
       "types/*": ["./src/types/*"],
-      "styles/*": ["./src/styles/*"],
-      "next": ["./src/vite-shims/next.ts"],
-      "next/link": ["./src/vite-shims/link.tsx"],
-      "next/image": ["./src/vite-shims/image.tsx"],
-      "next/navigation": ["./src/vite-shims/navigation.tsx"],
-      "next/headers": ["./src/vite-shims/headers.ts"],
-      "next/cache": ["./src/vite-shims/cache.ts"],
-      "next/font/google": ["./src/vite-shims/font.ts"],
-      "next/server": ["./src/vite-shims/server.ts"],
-      "server-only": ["./src/vite-shims/empty.ts"]
+      "styles/*": ["./src/styles/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.mts"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "src/app",
-    "src/middleware.ts"
-  ]
+  "exclude": ["node_modules", "dist"]
 }

@@ -1,5 +1,5 @@
 import OrderOverview from "@modules/account/components/order-overview"
-import { notFound } from "next/navigation"
+import { notFound } from "@/lib/router"
 import { listOrders } from "@lib/data/orders"
 import Divider from "@modules/common/components/divider"
 import TransferRequestForm from "@modules/account/components/transfer-request-form"

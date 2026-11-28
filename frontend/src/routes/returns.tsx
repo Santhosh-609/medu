@@ -2,7 +2,7 @@ import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
 import { getStorePolicies } from "@lib/data/store-policies"
 import { PoliciesUnavailable, PolicyPage } from "@modules/policies/templates"
-import { useParams } from "next/navigation"
+import { useParams } from "@/lib/router"
 
 async function loadReturns(countryCode: string) {
   return await getStorePolicies(countryCode)

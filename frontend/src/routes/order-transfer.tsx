@@ -1,7 +1,7 @@
 import { Heading, Text } from "@modules/common/components/ui"
 import TransferActions from "@modules/order/components/transfer-actions"
 import TransferImage from "@modules/order/components/transfer-image"
-import { useParams } from "next/navigation"
+import { useParams } from "@/lib/router"
 
 export default function TransferPage() {
   const { id, token } = useParams<{ countryCode: string; id: string; token: string }>()

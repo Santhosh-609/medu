@@ -1,6 +1,6 @@
 import { Heading } from "@modules/common/components/ui"
 import { useAsyncData } from "@/lib/use-async"
-import { cookies as nextCookies } from "next/headers"
+import { cookies as nextCookies } from "@/lib/data/cookies"
 
 import CartTotals from "@modules/common/components/cart-totals"
 import Help from "@modules/order/components/help"
@@ -9,7 +9,7 @@ import OnboardingCta from "@modules/order/components/onboarding-cta"
 import OrderDetails from "@modules/order/components/order-details"
 import ShippingDetails from "@modules/order/components/shipping-details"
 import PaymentDetails from "@modules/order/components/payment-details"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 
 type OrderCompletedTemplateProps = {
   order: HttpTypes.StoreOrder

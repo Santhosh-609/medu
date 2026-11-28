@@ -1,5 +1,3 @@
-const path = require("path")
-
 /**
  * Central design tokens live in src/styles/globals.css (:root).
  * Every colour utility below maps to one of those variables so a
@@ -9,7 +7,7 @@ const token = (name) => `rgb(var(${name}) / <alpha-value>)`
 
 module.exports = {
   darkMode: "class",
-  presets: [require("@medusajs/ui-preset")],
+  presets: [require("./tailwind.preset")],
   content: [
     "./src/app/**/*.{js,ts,jsx,tsx}",
     "./src/routes/**/*.{js,ts,jsx,tsx}",

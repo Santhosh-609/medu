@@ -1,8 +1,6 @@
-// @ts-nocheck
-"use server"
 
-import { sdk } from "@lib/config"
-import { HttpTypes } from "@medusajs/types"
+import { commerce } from "@/lib/api/client"
+import { HttpTypes } from "@/types/domain"
 import { DEFAULT_COUNTRY_CODE } from "@lib/util/url"
 import { getCacheOptions } from "./cookies"
 
@@ -11,7 +9,7 @@ export const listRegions = async () => {
     ...(await getCacheOptions("regions")),
   }
 
-  return await sdk.client
+  return await commerce.client
     .fetch<{ regions: HttpTypes.StoreRegion[] }>(`/store/regions`, {
       method: "GET",
       next,
@@ -25,7 +23,7 @@ export const retrieveRegion = async (id: string) => {
     ...(await getCacheOptions(["regions", id].join("-"))),
   }
 
-  return await sdk.client
+  return await commerce.client
     .fetch<{ region: HttpTypes.StoreRegion }>(`/store/regions/${id}`, {
       method: "GET",
       next,

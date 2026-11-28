@@ -11,8 +11,8 @@ import { listCollections } from "@lib/data/collections"
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import type { HttpTypes } from "@medusajs/types"
-import { useParams } from "next/navigation"
+import type { HttpTypes } from "@/types/domain"
+import { useParams } from "@/lib/router"
 
 const REVIEWS = [
   {
@@ -100,7 +100,7 @@ export default function Home() {
       <TrustPills />
       <CategoryPanel categories={categories} products={products} />
       <ProductRail title="New Arrivals" products={products.slice(0, 10)} />
-      <CollectionsStrip collections={collections} products={products} />
+      <CollectionsStrip collections={collections as any} products={products} />
       <ProductRail title="Top Deals" products={[...products].reverse().slice(0, 10)} countdown />
 
       <section className="content-container pt-14 sm:pt-20">

@@ -1,57 +1,82 @@
-import {
-  createInstantSearchAdapter,
-  type MedusaSdkLike,
-} from "@medusajs/instantsearch-adapter"
-
-import { sdk } from "@lib/config"
+import { api } from "@/lib/api/client"
 
 export const PRODUCT_INDEX_NAME = "product"
 
-/**
- * The currencies the product index holds prices in, one field set each. Keep
- * in sync with `PRICE_CURRENCIES` in the backend's `src/search/product.ts`.
- */
+/** Currencies supported by the backend search index. */
 export const SEARCH_PRICE_CURRENCIES = ["inr"]
 
-export type PriceField =
-  | "min_price"
-  | "max_price"
-  | "original_price"
-  | "on_sale"
+export type PriceField = "min_price" | "max_price" | "original_price" | "on_sale"
 
-/**
- * The indexed currency to read prices in for a region. A region whose currency
- * the index doesn't hold falls back to the first one, so the listing still
- * shows a price rather than none.
- */
 export const indexedCurrency = (currencyCode: string) => {
   const code = currencyCode.toLowerCase()
-  return SEARCH_PRICE_CURRENCIES.includes(code)
-    ? code
-    : SEARCH_PRICE_CURRENCIES[0]
+  return SEARCH_PRICE_CURRENCIES.includes(code) ? code : SEARCH_PRICE_CURRENCIES[0]
 }
 
 export const priceAttribute = (field: PriceField, currencyCode: string) =>
   `${field}_${indexedCurrency(currencyCode)}`
 
+type SearchRequest = {
+  indexName: string
+  params: string
+}
+
+const parseParam = (params: URLSearchParams, key: string, fallback: number) => {
+  const raw = params.get(key)
+  const parsed = raw ? Number(raw) : NaN
+  return Number.isFinite(parsed) ? parsed : fallback
+}
+
 /**
- * Shared by the navbar search drawer and the store listing. An empty query
- * searches rather than short-circuiting, which is what the listing needs to
- * show every product before anything is refined.
+ * Local InstantSearch-compatible client backed by the storefront's search API.
+ * It avoids any Medusa-specific SDK or adapter package in the UI layer.
  */
-export const { searchClient } = createInstantSearchAdapter({
-  sdk: sdk as unknown as MedusaSdkLike,
-  path: "/store/search",
-  additionalSearchParameters: {
-    search_options: {
-      match_strategy: "last",
-    },
+export const searchClient = {
+  search: async (requests: SearchRequest[]) => {
+    const results = await Promise.all(
+      requests.map(async (request) => {
+        const params = new URLSearchParams(request.params)
+        const query = params.get("query") || ""
+        const hitsPerPage = Math.max(parseParam(params, "hitsPerPage", 12), 1)
+        const page = Math.max(parseParam(params, "page", 0), 0)
+
+        const response = await api.get<{
+          products?: Array<Record<string, unknown>>
+          hits?: Array<Record<string, unknown>>
+          count?: number
+        }>("/store/products", {
+          q: query,
+          limit: hitsPerPage,
+          offset: page * hitsPerPage,
+        })
+
+        const hits = response.products ?? response.hits ?? []
+        const count = response.count ?? hits.length
+
+        return {
+          hits,
+          nbHits: count,
+          page,
+          nbPages: Math.ceil(count / hitsPerPage),
+          hitsPerPage,
+          facets: {},
+          facets_stats: {},
+          query,
+          params: request.params,
+          index: request.indexName,
+          processingTimeMS: 0,
+        }
+      })
+    )
+
+    return { results }
   },
-  // Range widgets read `facets_stats`, which the adapter only produces for
-  // fields listed here. The price fields are declared with a `stats` facet on
-  // the index, which is what makes the stats available at all.
-  numericAttributes: SEARCH_PRICE_CURRENCIES.flatMap((currency) => [
-    `min_price_${currency}`,
-    `max_price_${currency}`,
-  ]),
-})
+
+  searchForFacetValues: async (requests: unknown[]) =>
+    requests.map(() => ({
+      facetHits: [],
+      exhaustiveFacetsCountReached: true,
+      processingTimeMS: 0,
+    })),
+
+  clearCache: () => {},
+}

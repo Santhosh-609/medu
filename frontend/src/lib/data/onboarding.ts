@@ -1,7 +1,5 @@
-// @ts-nocheck
-"use server"
-import { cookies as nextCookies } from "next/headers"
-import { redirect } from "next/navigation"
+import { cookies as nextCookies } from "@/lib/data/cookies"
+import { redirect } from "@/lib/router"
 
 export async function resetOnboardingState(orderId: string) {
   const cookies = await nextCookies()

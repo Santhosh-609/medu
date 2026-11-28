@@ -1,10 +1,10 @@
 import { Listbox, Transition } from "@headlessui/react"
-import { ChevronUpDown } from "@medusajs/icons"
+import { ChevronUpDown } from "@/components/icons"
 import { clx } from "@modules/common/components/ui"
 import { Fragment, useMemo } from "react"
 
 import compareAddresses from "@lib/util/compare-addresses"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 import Radio from "@modules/common/components/radio"
 
 type AddressSelectProps = {

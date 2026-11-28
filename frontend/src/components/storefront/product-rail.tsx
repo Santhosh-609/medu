@@ -1,7 +1,7 @@
 "use client"
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 import { useRef } from "react"
 
 import ProductCard from "@/components/storefront/product-card"

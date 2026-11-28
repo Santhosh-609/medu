@@ -1,8 +1,6 @@
-// @ts-nocheck
-"use server"
 
-import { sdk } from "@lib/config"
-import { HttpTypes } from "@medusajs/types"
+import { commerce } from "@/lib/api/client"
+import { HttpTypes } from "@/types/domain"
 import { getAuthHeaders, getCacheOptions } from "./cookies"
 
 export const listCartShippingMethods = async (cartId: string) => {
@@ -14,7 +12,7 @@ export const listCartShippingMethods = async (cartId: string) => {
     ...(await getCacheOptions("fulfillment")),
   }
 
-  return sdk.client
+  return commerce.client
     .fetch<HttpTypes.StoreShippingOptionListResponse>(
       `/store/shipping-options`,
       {
@@ -52,7 +50,7 @@ export const calculatePriceForShippingOption = async (
     body.data = data
   }
 
-  return sdk.client
+  return commerce.client
     .fetch<{ shipping_option: HttpTypes.StoreCartShippingOption }>(
       `/store/shipping-options/${optionId}/calculate`,
       {

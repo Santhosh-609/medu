@@ -1,13 +1,13 @@
 "use client"
 
 import { convertToLocale } from "@lib/util/money"
-import { CheckCircleSolid, XMark } from "@medusajs/icons"
+import { CheckCircleSolid, XMark } from "@/components/icons"
 import {
   HttpTypes,
   StoreCart,
   StoreCartShippingOption,
   StorePrice,
-} from "@medusajs/types"
+} from "@/types/domain"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Button, clx } from "@modules/common/components/ui"
 import { useState } from "react"

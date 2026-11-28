@@ -2,7 +2,7 @@ import { useAsyncData } from "@/lib/use-async"
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { renderProductMarkdown } from "@lib/util/product-markdown"
-import { useParams } from "next/navigation"
+import { useParams } from "@/lib/router"
 
 async function loadMarkdown(countryCode: string, handle: string) {
   const region = await getRegion(countryCode)

@@ -8,7 +8,7 @@ type CartTotalsProps = {
     total?: number | null
     subtotal?: number | null
     tax_total?: number | null
-    currency_code: string
+    currency_code?: string
     item_subtotal?: number | null
     shipping_subtotal?: number | null
     discount_subtotal?: number | null
@@ -17,7 +17,7 @@ type CartTotalsProps = {
 
 const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
   const {
-    currency_code,
+    currency_code = "inr",
     total,
     tax_total,
     item_subtotal,

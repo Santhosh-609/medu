@@ -1,6 +1,6 @@
 import { retrieveOrder } from "@lib/data/orders"
 import OrderDetailsTemplate from "@modules/order/templates/order-details-template"
-import { notFound, useParams } from "next/navigation"
+import { notFound, useParams } from "@/lib/router"
 import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
 import { useAccountCustomer } from "./layout"

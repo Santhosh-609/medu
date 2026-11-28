@@ -1,10 +1,10 @@
 "use client"
 
 import { ArrowRight, Search, X } from "lucide-react"
-import { HttpTypes } from "@medusajs/types"
-import Image from "next/image"
-import Link from "next/link"
-import { useParams } from "next/navigation"
+import { HttpTypes } from "@/types/domain"
+import Image from "@/components/ui/image"
+import Link from "@/components/ui/link"
+import { useParams } from "@/lib/router"
 import { useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 

@@ -1,10 +1,10 @@
-import { notFound, useParams, useSearchParams } from "next/navigation"
+import { notFound, useParams, useSearchParams } from "@/lib/router"
 
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import ProductPreview from "@modules/products/components/product-preview"
 import SearchForm from "@modules/search/components/search-form"
-import type { HttpTypes } from "@medusajs/types"
+import type { HttpTypes } from "@/types/domain"
 import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
 
@@ -54,9 +54,7 @@ export default function SearchPage() {
 
   if (loading || data === undefined) return <div className="content-container py-20" />
 
-  if (!data) {
-    notFound()
-  }
+  if (!data) return notFound()
 
   const { response, region } = data
 

@@ -1,7 +1,7 @@
 import { acceptTransferRequest } from "@lib/data/orders"
 import { Heading, Text } from "@modules/common/components/ui"
 import TransferImage from "@modules/order/components/transfer-image"
-import { useParams } from "next/navigation"
+import { useParams } from "@/lib/router"
 import { useAsyncData } from "@/lib/use-async"
 
 type TransferResponse = Awaited<ReturnType<typeof acceptTransferRequest>>

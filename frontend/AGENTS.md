@@ -1,37 +1,35 @@
 # Frontend (Vite+ / `vp` + React)
 
-This frontend was migrated from Next.js App Router to Vite+ (https://viteplus.dev)
-with `vp migrate`. Do not reintroduce Next.js imports as real dependencies —
-`next/*` is resolved through local compatibility shims in `src/vite-shims`.
+This is a pure Vite+ React SPA. There is no Next.js runtime, no Medusa SDK, no
+server folder, and no payment gateway code in this directory.
 
-`vite.config.mts` imports `defineConfig` / `loadEnv` / `lazyPlugins` from
-`vite-plus`. Builds run through `vp build`; lint runs through `vp lint`.
+Builds run with `vp build` (Rolldown), lint/type checks with `vp check`, and
+tests with `vp test` (Vitest). Bun is not used at runtime.
 
 ## Key locations
 
-- `src/routes/` — React Router pages converted from `src/app/**`; read
-  `src/routes/README.md` before adding a page.
-- `src/vite-shims/` — replacements for `next/link`, `next/image`,
-  `next/navigation`, `next/headers`, `next/cache`, `next/server`, `server-only`.
-- `src/lib/use-async.ts` — client-side equivalent of async Server Components.
-- `src/lib/use-page-meta.ts` — replaces `metadata` exports.
-- `server/endpoints.ts` — invokes the original App Router route handlers in Vite
-  dev and in the Bun production server (`server/index.ts`).
-- `src/app/` — original Next.js files kept as reference; not part of the build.
-- `src/modules/`, `src/components/`, `src/context/`, `src/lib/data/`,
-  `src/styles/` — untouched from the original storefront.
+- `src/routes/` — React Router pages rendered by `src/App.tsx`.
+- `src/modules/`, `src/components/` — feature UI and shared design primitives.
+- `src/lib/api/client.ts` — neutral `fetch` facade for the Medusa Store API.
+- `src/lib/data/` — domain data functions; keep their exported names stable.
+- `src/lib/data/cart-token.ts` — localStorage-backed cart token.
+- `src/lib/router.ts` — React Router helpers (`notFound`, `redirect`, `useParams`).
+- `src/components/icons/` — Lucide re-exports.
+- `src/types/domain.ts` — local commerce domain types (no `@medusajs/types`).
+- `nginx.conf` — static SPA serving with history fallback.
 
 ## Commands
 
-```powershell
-bun run dev      # Vite dev server on 8000 + endpoint middleware
-bun run build    # dist/
-bun run start    # Bun server on 8000 serving dist + endpoints
+```bash
+bun run dev     # Vite dev server on 8000
+bun run build   # dist/
+bun run preview # preview dist/ on 8000
+bun run check   # format, lint and type-check
 ```
 
 ## Conventions
 
-- No semicolons, double quotes, 2-space indent.
-- Keep UI markup identical to the original pages; styling and responsiveness
-  must match.
-- Keep the `NEXT_PUBLIC_*` environment contract (mapped in `vite.config.ts`).
+- No `@medusajs/*`, `next/*`, Stripe, Adyen or UCP imports in `src/`.
+- Use `import.meta.env.VITE_*` for environment values.
+- Icons come from `@/components/icons` (Lucide).
+- Keep UI markup identical to the existing design; styling stays in `src/styles/`.

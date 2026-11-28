@@ -1,4 +1,4 @@
-import { ChevronUpDown } from "@medusajs/icons"
+import { ChevronUpDown } from "@/components/icons"
 import { clx } from "@modules/common/components/ui"
 import {
   SelectHTMLAttributes,

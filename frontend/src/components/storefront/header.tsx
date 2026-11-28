@@ -1,8 +1,8 @@
 "use client"
 
 import { Heart, Menu, ShoppingBag, UserRound, X } from "lucide-react"
-import { HttpTypes } from "@medusajs/types"
-import { usePathname } from "next/navigation"
+import { HttpTypes } from "@/types/domain"
+import { usePathname } from "@/lib/router"
 import { useEffect, useState } from "react"
 
 import SearchMenu from "@/components/storefront/search-menu"

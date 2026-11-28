@@ -3,7 +3,7 @@ import {
   Route,
   Routes,
 } from "react-router-dom"
-import { RouterBridge, ScrollToTop } from "./vite-shims/navigation"
+import { RouterBridge, ScrollToTop } from "@/lib/router"
 import RouteErrorBoundary from "./routes/error-boundary"
 import MainLayout from "./routes/main-layout"
 import CheckoutLayout from "./routes/checkout-layout"

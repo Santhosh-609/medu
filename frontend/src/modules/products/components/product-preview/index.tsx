@@ -1,6 +1,6 @@
 import ProductCard from "@/components/storefront/product-card"
 import { useAsyncData } from "@/lib/use-async"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 
 /** Kept as the product-grid entry point used by Medusa's paginated grids,
  *  now delegating to the single shared Scaper Choice product card. */

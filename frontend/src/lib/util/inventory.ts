@@ -1,4 +1,4 @@
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 
 export const isVariantInStock = (
   variant: HttpTypes.StoreProductVariant | undefined

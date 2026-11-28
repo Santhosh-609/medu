@@ -1,8 +1,8 @@
 "use client"
 
 import { ArrowUpRight, ChevronRight } from "lucide-react"
-import { HttpTypes } from "@medusajs/types"
-import Image from "next/image"
+import { HttpTypes } from "@/types/domain"
+import Image from "@/components/ui/image"
 import { useState } from "react"
 
 import { cn } from "@/lib/cn"

@@ -1,7 +1,7 @@
 import { useAsyncData } from "@/lib/use-async"
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 import Product from "../product-preview"
 
 type RelatedProductsProps = {

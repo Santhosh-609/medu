@@ -1,9 +1,9 @@
 "use client"
 
 import { Heart, Plus } from "lucide-react"
-import { HttpTypes } from "@medusajs/types"
-import Image from "next/image"
-import { useParams } from "next/navigation"
+import { HttpTypes } from "@/types/domain"
+import Image from "@/components/ui/image"
+import { useParams } from "@/lib/router"
 import { useState } from "react"
 
 import { Badge, buttonVariants } from "@/components/ui"

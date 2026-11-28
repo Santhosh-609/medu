@@ -1,9 +1,7 @@
-// @ts-nocheck
-"use server"
 
-import { sdk } from "@lib/config"
+import { commerce } from "@/lib/api/client"
 import { getAuthHeaders, getCacheOptions } from "./cookies"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 
 export const listCartPaymentMethods = async (regionId: string) => {
   const headers = {
@@ -15,7 +13,7 @@ export const listCartPaymentMethods = async (regionId: string) => {
     revalidate: 60,
   }
 
-  return sdk.client
+  return commerce.client
     .fetch<HttpTypes.StorePaymentProviderListResponse>(
       `/store/payment-providers`,
       {

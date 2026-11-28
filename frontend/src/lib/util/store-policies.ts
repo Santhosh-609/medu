@@ -1,4 +1,4 @@
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 
 export type StorePolicies = {
   returnWindowDays: number
@@ -20,7 +20,7 @@ const toNumber = (value: unknown) => {
  * data instead of publishing guesses.
  */
 export const getRegionPolicies = (
-  region: Pick<HttpTypes.StoreRegion, "metadata"> | null | undefined
+  region: HttpTypes.StoreRegion | null | undefined
 ): StorePolicies | null => {
   const metadata = region?.metadata ?? {}
   const values = {

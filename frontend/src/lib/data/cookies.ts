@@ -1,76 +1,50 @@
-// @ts-nocheck
-import "server-only"
-import { cookies as nextCookies } from "next/headers"
+import { getCartToken, setCartToken, clearCartToken } from "./cart-token"
 
-export const getAuthHeaders = async (): Promise<
-  { authorization: string } | Record<string, never>
-> => {
-  try {
-    const cookies = await nextCookies()
-    const token = cookies.get("_medusa_jwt")?.value
-
-    if (!token) {
-      return {}
-    }
-
-    return { authorization: `Bearer ${token}` }
-  } catch {
-    return {}
-  }
+const readCookie = (name: string): string | null => {
+  if (typeof document === "undefined") return null
+  const prefix = `${name}=`
+  const entry = document.cookie.split("; ").find((item) => item.startsWith(prefix))
+  return entry ? decodeURIComponent(entry.slice(prefix.length)) : null
 }
 
-export const getCacheTag = async (tag: string): Promise<string> => {
-  try {
-    const cookies = await nextCookies()
-    const cacheId = cookies.get("_medusa_cache_id")?.value
-
-    if (!cacheId) {
-      return ""
-    }
-
-    return `${tag}-${cacheId}`
-  } catch {
-    return ""
-  }
+const writeCookie = (name: string, value: string, maxAge: number) => {
+  if (typeof document === "undefined") return
+  const secure = window.location.protocol === "https:" ? "; Secure" : ""
+  document.cookie = `${name}=${encodeURIComponent(value)}; Max-Age=${maxAge}; Path=/; SameSite=Lax${secure}`
 }
 
-export const getCacheOptions = async (
-  tag: string
-): Promise<{ tags: string[] } | Record<string, never>> => {
-  if (typeof window !== "undefined") {
-    return {}
-  }
+const deleteCookie = (name: string) => writeCookie(name, "", -1)
 
-  const cacheTag = await getCacheTag(tag)
+/** Minimal browser cookie API matching the shape used by migrated code. */
+export const cookies = async () => ({
+  get: (name: string) => {
+    const value = readCookie(name)
+    return value === null ? undefined : { name, value }
+  },
+  set: (
+    name: string,
+    value: string,
+    options?: { maxAge?: number; httpOnly?: boolean; sameSite?: string; secure?: boolean }
+  ) => {
+    writeCookie(name, value, options?.maxAge ?? 60 * 60 * 24 * 7)
+  },
+})
 
-  if (!cacheTag) {
-    return {}
-  }
-
-  return { tags: [`${cacheTag}`] }
+export const getAuthHeaders = async (): Promise<{ authorization: string } | Record<string, never>> => {
+  const token = readCookie("_medusa_jwt")
+  return token ? { authorization: `Bearer ${token}` } : {}
 }
 
-// `sameSite: "lax"` rather than `"strict"`: the customer returns from a
-// redirect-based payment method (iDEAL, Bancontact, ...) via a cross-site
-// top-level navigation. A "strict" cookie is withheld on that navigation, so
-// the storefront would see a logged-out, cartless visitor and render a 404 for
-// the checkout page instead of resuming the order. "lax" is sent on top-level
-// GET navigations while still blocking cross-site subrequests.
+export const getCacheTag = async (_tag: string): Promise<string> => ""
+
+export const getCacheOptions = async (_tag: string): Promise<Record<string, never>> => ({})
+
 export const setAuthToken = async (token: string) => {
-  const cookies = await nextCookies()
-  cookies.set("_medusa_jwt", token, {
-    maxAge: 60 * 60 * 24 * 7,
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  })
+  writeCookie("_medusa_jwt", token, 60 * 60 * 24 * 7)
 }
 
 export const removeAuthToken = async () => {
-  const cookies = await nextCookies()
-  cookies.set("_medusa_jwt", "", {
-    maxAge: -1,
-  })
+  deleteCookie("_medusa_jwt")
 }
 
 export type PendingCustomer = {
@@ -80,28 +54,13 @@ export type PendingCustomer = {
   phone?: string
 }
 
-// During the email verification flow the customer record isn't created until
-// the customer verifies their email and logs in. We temporarily persist the
-// extra signup fields in a cookie so they survive the customer leaving to open
-// their inbox, and read them back when creating the customer at login.
 export const setPendingCustomer = async (customer: PendingCustomer) => {
-  const cookies = await nextCookies()
-  cookies.set("_medusa_pending_customer", JSON.stringify(customer), {
-    maxAge: 60 * 60 * 24,
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
-  })
+  writeCookie("_medusa_pending_customer", JSON.stringify(customer), 60 * 60 * 24)
 }
 
 export const getPendingCustomer = async (): Promise<PendingCustomer | null> => {
-  const cookies = await nextCookies()
-  const value = cookies.get("_medusa_pending_customer")?.value
-
-  if (!value) {
-    return null
-  }
-
+  const value = readCookie("_medusa_pending_customer")
+  if (!value) return null
   try {
     return JSON.parse(value) as PendingCustomer
   } catch {
@@ -110,32 +69,11 @@ export const getPendingCustomer = async (): Promise<PendingCustomer | null> => {
 }
 
 export const removePendingCustomer = async () => {
-  const cookies = await nextCookies()
-  cookies.set("_medusa_pending_customer", "", {
-    maxAge: -1,
-  })
+  deleteCookie("_medusa_pending_customer")
 }
 
-export const getCartId = async () => {
-  const cookies = await nextCookies()
-  return cookies.get("_medusa_cart_id")?.value
-}
+export const getCartId = async () => getCartToken() ?? undefined
 
-// See the note on `setAuthToken`: `sameSite: "lax"` so the cart cookie survives
-// the cross-site return navigation from a redirect-based payment method.
-export const setCartId = async (cartId: string) => {
-  const cookies = await nextCookies()
-  cookies.set("_medusa_cart_id", cartId, {
-    maxAge: 60 * 60 * 24 * 7,
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  })
-}
+export const setCartId = async (cartId: string) => setCartToken(cartId)
 
-export const removeCartId = async () => {
-  const cookies = await nextCookies()
-  cookies.set("_medusa_cart_id", "", {
-    maxAge: -1,
-  })
-}
+export const removeCartId = async () => clearCartToken()

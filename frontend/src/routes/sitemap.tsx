@@ -1,5 +1,5 @@
 import { useAsyncData } from "@/lib/use-async"
-import { sdk } from "@lib/config"
+import { commerce } from "@/lib/api/client"
 
 const STATIC_PATHS = [
   "",
@@ -36,17 +36,17 @@ async function loadSitemap(origin: string) {
 
   const [products, categories, collections] = await Promise.all([
     listAll<Entry>((offset) =>
-      sdk.store.product
+      commerce.store.product
         .list({ ...query, offset })
         .then((res) => ({ items: res.products, count: res.count }))
     ),
     listAll<Entry>((offset) =>
-      sdk.store.category
+      commerce.store.category
         .list({ ...query, offset })
         .then((res) => ({ items: res.product_categories, count: res.count }))
     ),
     listAll<Entry>((offset) =>
-      sdk.store.collection
+      commerce.store.collection
         .list({ ...query, offset })
         .then((res) => ({ items: res.collections, count: res.count }))
     ),

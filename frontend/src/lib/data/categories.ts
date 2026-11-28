@@ -1,6 +1,5 @@
-// @ts-nocheck
-import { sdk } from "@lib/config"
-import { HttpTypes } from "@medusajs/types"
+import { commerce } from "@/lib/api/client"
+import { HttpTypes } from "@/types/domain"
 import { getCacheOptions } from "./cookies"
 
 export const listCategories = async (query?: Record<string, unknown>) => {
@@ -10,7 +9,7 @@ export const listCategories = async (query?: Record<string, unknown>) => {
 
   const limit = query?.limit || 100
 
-  return sdk.client
+  return commerce.client
     .fetch<{ product_categories: HttpTypes.StoreProductCategory[] }>(
       "/store/product-categories",
       {
@@ -34,7 +33,7 @@ export const getCategoryByHandle = async (categoryHandle: string[]) => {
     ...(await getCacheOptions("categories")),
   }
 
-  return sdk.client
+  return commerce.client
     .fetch<HttpTypes.StoreProductCategoryListResponse>(
       `/store/product-categories`,
       {

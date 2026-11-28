@@ -1,8 +1,6 @@
-// @ts-nocheck
-"use server"
 
-import { sdk } from "@lib/config"
-import { HttpTypes } from "@medusajs/types"
+import { commerce } from "@/lib/api/client"
+import { HttpTypes } from "@/types/domain"
 import { getCacheOptions } from "./cookies"
 
 export const retrieveCollection = async (id: string) => {
@@ -10,7 +8,7 @@ export const retrieveCollection = async (id: string) => {
     ...(await getCacheOptions("collections")),
   }
 
-  return await sdk.client
+  return await commerce.client
     .fetch<{ collection: HttpTypes.StoreCollection }>(
       `/store/collections/${id}`,
       {
@@ -31,7 +29,7 @@ export const listCollections = async (
   queryParams.limit = queryParams.limit || "100"
   queryParams.offset = queryParams.offset || "0"
 
-  return await sdk.client
+  return await commerce.client
     .fetch<{ collections: HttpTypes.StoreCollection[]; count: number }>(
       "/store/collections",
       {
@@ -50,7 +48,7 @@ export const getCollectionByHandle = async (
     ...(await getCacheOptions("collections")),
   }
 
-  return await sdk.client
+  return await commerce.client
     .fetch<HttpTypes.StoreCollectionListResponse>(`/store/collections`, {
       query: { handle, fields: "*products" },
       next,

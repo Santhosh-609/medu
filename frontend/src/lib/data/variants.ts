@@ -1,8 +1,6 @@
-// @ts-nocheck
-"use server"
 
-import { sdk } from "@lib/config"
-import { HttpTypes } from "@medusajs/types"
+import { commerce } from "@/lib/api/client"
+import { HttpTypes } from "@/types/domain"
 
 import { getAuthHeaders, getCacheOptions } from "./cookies"
 
@@ -21,7 +19,7 @@ export const retrieveVariant = async (
     ...(await getCacheOptions("variants")),
   }
 
-  return await sdk.client
+  return await commerce.client
     .fetch<{ variant: HttpTypes.StoreProductVariant }>(
       `/store/product-variants/${variant_id}`,
       {

@@ -1,8 +1,8 @@
-import { notFound, useParams } from "next/navigation"
+import { notFound, useParams } from "@/lib/router"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
-import type { HttpTypes } from "@medusajs/types"
+import type { HttpTypes } from "@/types/domain"
 import { isVariantInStock } from "@lib/util/inventory"
 import {
   buildProductStructuredData,
@@ -101,8 +101,8 @@ const ProductMetaTags = ({
   region: HttpTypes.StoreRegion
 }) => {
   const variants = getPricedVariants(product)
-  const cheapest = variants.reduce<HttpTypes.StoreProductVariant | undefined>(
-    (min, v) =>
+  const cheapest: any = variants.reduce(
+    (min: any, v: any) =>
       !min ||
       v.calculated_price!.calculated_amount! <
         min.calculated_price!.calculated_amount!
@@ -150,9 +150,7 @@ export default function ProductPage() {
 
   if (loading || data === undefined) return <div className="content-container py-20" />
 
-  if (!data) {
-    notFound()
-  }
+  if (!data) return notFound()
 
   const { product: pricedProduct, region, structuredData } = data
 

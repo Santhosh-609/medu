@@ -1,5 +1,5 @@
 import { useAsyncData } from "@/lib/use-async"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 import ProductRail from "@modules/home/components/featured-products/product-rail"
 
 async function loadFeaturedProducts({

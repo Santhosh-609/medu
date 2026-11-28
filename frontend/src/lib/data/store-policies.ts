@@ -1,5 +1,3 @@
-// @ts-nocheck
-"use server"
 
 import { getRegionPolicies, StorePolicies } from "@lib/util/store-policies"
 import { listRegions } from "./regions"

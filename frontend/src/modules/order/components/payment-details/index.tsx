@@ -1,9 +1,9 @@
 import { Container, Heading, Text } from "@modules/common/components/ui"
 
-import { getPaymentInfo, isStripeLike } from "@lib/constants"
+import { getPaymentInfo } from "@lib/constants"
 import Divider from "@modules/common/components/divider"
 import { convertToLocale } from "@lib/util/money"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 
 type PaymentDetailsProps = {
   order: HttpTypes.StoreOrder
@@ -40,14 +40,12 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
                   {getPaymentInfo(payment.provider_id)?.icon}
                 </Container>
                 <Text data-testid="payment-amount">
-                  {isStripeLike(payment.provider_id) && payment.data?.card_last4
-                    ? `**** **** **** ${payment.data.card_last4}`
-                    : `${convertToLocale({
-                        amount: payment.amount,
-                        currency_code: order.currency_code,
-                      })} paid at ${new Date(
-                        payment.created_at ?? ""
-                      ).toLocaleString()}`}
+                  {`${convertToLocale({
+                    amount: payment.amount,
+                    currency_code: order.currency_code,
+                  })} paid at ${new Date(
+                    payment.created_at ?? ""
+                  ).toLocaleString()}`}
                 </Text>
               </div>
             </div>

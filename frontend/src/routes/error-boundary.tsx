@@ -1,5 +1,5 @@
 import React from "react"
-import { NotFoundError } from "next/navigation"
+import { NotFoundError } from "@/lib/router"
 import NotFound from "./not-found"
 
 type Props = { children: React.ReactNode }

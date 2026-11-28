@@ -1,4 +1,4 @@
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 import { isVariantInStock } from "./inventory"
 import { STORE_NAME } from "./site"
 import { normalizeUrl } from "./url"

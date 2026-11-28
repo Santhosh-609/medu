@@ -7,7 +7,7 @@ export default defineConfig({
   fmt: {
     singleQuote: false,
     semi: false,
-    ignorePatterns: ["frontend/**", "backend/**", "**/*.md", "**/*.json", "eslint.config.ts"],
+    ignorePatterns: ["backend/**", "**/*.md", "**/*.json", "eslint.config.ts"],
   },
   lint: {
     plugins: ["oxc", "typescript", "unicorn"],
@@ -217,6 +217,12 @@ export default defineConfig({
           "@medusajs/scheduled-job-schedule-valid-cron": "error",
         },
         jsPlugins: ["@medusajs/eslint-plugin"],
+      },
+      {
+        files: ["frontend/src/**/*.{ts,tsx}"],
+        rules: {
+          "no-restricted-imports": ["error", { patterns: ["@medusajs/*", "next/*", "*stripe*", "*adyen*", "*ucp*"] }],
+        },
       },
     ],
     options: {

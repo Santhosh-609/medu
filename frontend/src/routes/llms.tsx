@@ -1,7 +1,6 @@
 import { useAsyncData } from "@/lib/use-async"
 import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
-import { UCP_MCP_PATH, UCP_REST_BASE_PATH } from "@lib/ucp/ucp"
 import { STORE_NAME } from "@lib/util/site"
 import { useLocation } from "react-router-dom"
 
@@ -11,45 +10,33 @@ async function loadLlms(origin: string) {
     listCollections({ fields: "title,handle", limit: "50" }),
   ])
 
-  const base = origin
-
   const links = [
     ...categories
       .filter((c) => !c.parent_category_id)
-      .map((c) => `- [${c.name}](${base}/categories/${c.handle})`),
-    ...collections.map((c) => `- [${c.title}](${base}/collections/${c.handle})`),
+      .map((c) => `- [${c.name}](${origin}/categories/${c.handle})`),
+    ...collections.map((c) => `- [${c.title}](${origin}/collections/${c.handle})`),
   ]
 
   return `# ${STORE_NAME}
 
 > Online store. Ships across India. Prices in INR.
 
-URLs start at the site root, for example \`${base}\`.
+URLs start at the site root, for example \`${origin}\`.
 
 ## Shop
-- [All products](${base}/store)
+- [All products](${origin}/store)
 ${links.join("\n")}
-- Search: ${base}/search?q={query}
-
-## Buying
-- Product pages contain an add-to-cart form that posts \`variant_id\` and \`quantity\` to ${base}/cart/add.
-- Preselect a variant with \`?v_id={variant_id}\` on a product URL.
-- Append \`.md\` to a product URL (or send \`Accept: text/markdown\`) for a Markdown version with variant IDs, prices and stock.
-- Checkout link: ${origin}/buy/{variant_id}:{quantity},{variant_id}:{quantity}
-- [Cart](${base}/cart)
+- Search: ${origin}/search?q={query}
 
 ## Policies
-- [Shipping information](${base}/shipping)
-- [Return policy](${base}/returns)
-- [Terms of service](${base}/terms)
-- [Privacy policy](${base}/privacy)
-- [Contact](${base}/contact)
+- [Shipping information](${origin}/shipping)
+- [Return policy](${origin}/returns)
+- [Terms of service](${origin}/terms)
+- [Privacy policy](${origin}/privacy)
+- [Contact](${origin}/contact)
 
-## For agents
+## Discovery
 - [Sitemap](${origin}/sitemap.xml)
-- [UCP profile](${origin}/.well-known/ucp)
-- UCP MCP endpoint: ${origin}${UCP_MCP_PATH}
-- UCP REST endpoint: ${origin}${UCP_REST_BASE_PATH}
 `
 }
 

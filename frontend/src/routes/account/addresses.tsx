@@ -1,4 +1,4 @@
-import { notFound, useParams } from "next/navigation"
+import { notFound, useParams } from "@/lib/router"
 
 import AddressBook from "@modules/account/components/address-book"
 

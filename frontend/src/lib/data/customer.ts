@@ -1,12 +1,10 @@
-// @ts-nocheck
-"use server"
 
-import { sdk } from "@lib/config"
+import { commerce } from "@/lib/api/client"
 import medusaError from "@lib/util/medusa-error"
-import { HttpTypes } from "@medusajs/types"
-import { FetchError } from "@medusajs/js-sdk"
-import { revalidateTag } from "next/cache"
-import { redirect } from "next/navigation"
+import { HttpTypes } from "@/types/domain"
+import { ApiError } from "@/lib/api/client"
+import { revalidateTag } from "@/lib/cache"
+import { redirect } from "@/lib/router"
 import {
   getAuthHeaders,
   getCacheOptions,
@@ -30,7 +28,7 @@ export type CustomerAuthState =
 // authenticated with a token tied to the auth identity (the token returned by
 // register or by a login that requires verification).
 async function requestVerificationEmail(email: string, token: string) {
-  await sdk.auth.verification.request(
+  await commerce.auth.verification.request(
     {
       entity_id: email,
       entity_type: "email",
@@ -55,7 +53,7 @@ export const retrieveCustomer =
       ...(await getCacheOptions("customers")),
     }
 
-    return await sdk.client
+    return await commerce.client
       .fetch<{ customer: HttpTypes.StoreCustomer }>(`/store/customers/me`, {
         method: "GET",
         query: {
@@ -74,7 +72,7 @@ export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
     ...(await getAuthHeaders()),
   }
 
-  const updateRes = await sdk.store.customer
+  const updateRes = await commerce.store.customer
     .update(body, {}, headers)
     .then(({ customer }) => customer)
     .catch(medusaError)
@@ -98,12 +96,12 @@ export async function signup(
   }
 
   try {
-    await sdk.auth.register("customer", "emailpass", {
+    await commerce.auth.register("customer", "emailpass", {
       email: customerForm.email,
       password,
     })
   } catch (error) {
-    const fetchError = error as FetchError
+    const fetchError = error as ApiError
     // An existing identity (for example, an admin user with the same email) is
     // expected and handled: the customer can still log in to link a customer
     // record. Any other error is surfaced.
@@ -142,10 +140,10 @@ async function completeLogin(
   email: string,
   password: string
 ): Promise<CustomerAuthState> {
-  let result: Awaited<ReturnType<typeof sdk.auth.login>>
+  let result: Awaited<ReturnType<typeof commerce.auth.login>>
 
   try {
-    result = await sdk.auth.login("customer", "emailpass", { email, password })
+    result = await commerce.auth.login("customer", "emailpass", { email, password })
   } catch (error) {
     return { state: "error", error: String(error) }
   }
@@ -188,7 +186,7 @@ async function completeLogin(
   // `/store/customers/me` rejects tokens without a registered actor, so a
   // failed retrieve means we still need to create the customer, then log in
   // again to obtain a customer-bound token.
-  const customerExists = await sdk.store.customer
+  const customerExists = await commerce.store.customer
     .retrieve({}, { authorization: `Bearer ${token}` })
     .then(() => true)
     .catch(() => false)
@@ -197,7 +195,7 @@ async function completeLogin(
     const pending = await getPendingCustomer()
 
     try {
-      await sdk.store.customer.create(
+      await commerce.store.customer.create(
         {
           email,
           first_name: pending?.first_name,
@@ -208,7 +206,7 @@ async function completeLogin(
         { authorization: `Bearer ${token}` }
       )
 
-      token = (await sdk.auth.login("customer", "emailpass", {
+      token = (await commerce.auth.login("customer", "emailpass", {
         email,
         password,
       })) as string
@@ -241,7 +239,7 @@ export async function confirmEmailVerification(
   token: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    await sdk.auth.verification.confirm({ code: token })
+    await commerce.auth.verification.confirm({ code: token })
     return { success: true }
   } catch (error) {
     return { success: false, error: String(error) }
@@ -249,7 +247,7 @@ export async function confirmEmailVerification(
 }
 
 export async function signout(countryCode: string) {
-  await sdk.auth.logout()
+  await commerce.auth.logout()
 
   await removeAuthToken()
 
@@ -273,7 +271,7 @@ export async function transferCart() {
 
   const headers = await getAuthHeaders()
 
-  await sdk.store.cart.transferCart(cartId, {}, headers)
+  await commerce.store.cart.transferCart(cartId, {}, headers)
 
   const cartCacheTag = await getCacheTag("carts")
   revalidateTag(cartCacheTag, { expire: 0 })
@@ -305,7 +303,7 @@ export const addCustomerAddress = async (
     ...(await getAuthHeaders()),
   }
 
-  return sdk.store.customer
+  return commerce.store.customer
     .createAddress(address, {}, headers)
     .then(async () => {
       const customerCacheTag = await getCacheTag("customers")
@@ -324,7 +322,7 @@ export const deleteCustomerAddress = async (
     ...(await getAuthHeaders()),
   }
 
-  await sdk.store.customer
+  await commerce.store.customer
     .deleteAddress(addressId, headers)
     .then(async () => {
       const customerCacheTag = await getCacheTag("customers")
@@ -369,7 +367,7 @@ export const updateCustomerAddress = async (
     ...(await getAuthHeaders()),
   }
 
-  return sdk.store.customer
+  return commerce.store.customer
     .updateAddress(addressId, address, {}, headers)
     .then(async () => {
       const customerCacheTag = await getCacheTag("customers")

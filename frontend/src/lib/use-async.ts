@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 
 type AsyncState<T> = {
-  data?: T
+  data: T
   loading: boolean
   error?: unknown
 }
@@ -12,7 +12,10 @@ type AsyncState<T> = {
  * them in the browser and re-runs them after `revalidateTag` / `router.refresh`.
  */
 export function useAsyncData<T>(loader: () => Promise<T>, deps: unknown[]) {
-  const [state, setState] = useState<AsyncState<T>>({ loading: true })
+  const [state, setState] = useState<AsyncState<T>>({
+    data: undefined as T,
+    loading: true,
+  })
   const [version, setVersion] = useState(0)
   const loaderRef = useRef(loader)
   loaderRef.current = loader
@@ -26,7 +29,7 @@ export function useAsyncData<T>(loader: () => Promise<T>, deps: unknown[]) {
         if (alive) setState({ data, loading: false })
       })
       .catch((error) => {
-        if (alive) setState({ error, loading: false })
+        if (alive) setState({ data: undefined as T, error, loading: false })
       })
     return () => {
       alive = false
@@ -36,7 +39,7 @@ export function useAsyncData<T>(loader: () => Promise<T>, deps: unknown[]) {
 
   useEffect(() => {
     const onRevalidate = () => setVersion((value) => value + 1)
-    window.addEventListener("medusa:revalidate", onRevalidate)
+    window.addEventListener("frontend:revalidate", onRevalidate)
     return () => window.removeEventListener("medusa:revalidate", onRevalidate)
   }, [])
 

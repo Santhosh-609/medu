@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react"
-import { HttpTypes } from "@medusajs/types"
-import Image from "next/image"
+import { HttpTypes } from "@/types/domain"
+import Image from "@/components/ui/image"
 
 import { SectionHeading, ViewAllLink } from "@/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"

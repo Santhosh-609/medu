@@ -1,4 +1,4 @@
-import { EllipseMiniSolid } from "@medusajs/icons"
+import { EllipseMiniSolid } from "@/components/icons"
 import { Label, RadioGroup, Text, clx } from "@modules/common/components/ui"
 type FilterRadioGroupProps = {
   title: string

@@ -1,8 +1,8 @@
 "use client"
 
 import { transferCart } from "@lib/data/customer"
-import { ExclamationCircleSolid } from "@medusajs/icons"
-import { StoreCart, StoreCustomer } from "@medusajs/types"
+import { ExclamationCircleSolid } from "@/components/icons"
+import { StoreCart, StoreCustomer } from "@/types/domain"
 import { Button } from "@modules/common/components/ui"
 import { useState } from "react"
 function CartMismatchBanner(props: {

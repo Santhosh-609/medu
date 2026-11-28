@@ -1,7 +1,7 @@
 "use client"
 
 import { Heart } from "lucide-react"
-import Image from "next/image"
+import Image from "@/components/ui/image"
 
 import { buttonVariants } from "@/components/ui"
 import { useWishlist } from "@/context/use-wishlist"

@@ -1,6 +1,6 @@
 import { deleteLineItem } from "@lib/data/cart"
 import { notifyCartUpdated } from "@lib/util/cart-events"
-import { Spinner, Trash } from "@medusajs/icons"
+import { Spinner, Trash } from "@/components/icons"
 import { clx } from "@modules/common/components/ui"
 import { useState } from "react"
 

@@ -6,7 +6,7 @@ import {
   PolicyPage,
   ShippingSummary,
 } from "@modules/policies/templates"
-import { useParams } from "next/navigation"
+import { useParams } from "@/lib/router"
 
 async function loadShipping(countryCode: string) {
   return await getStorePolicies(countryCode)

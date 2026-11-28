@@ -1,7 +1,5 @@
-// @ts-nocheck
-"use server"
 
-import { sdk } from "@lib/config"
+import { commerce } from "@/lib/api/client"
 import { getCacheOptions } from "./cookies"
 
 export type Locale = {
@@ -18,7 +16,7 @@ export const listLocales = async (): Promise<Locale[] | null> => {
     ...(await getCacheOptions("locales")),
   }
 
-  return sdk.client
+  return commerce.client
     .fetch<{ locales: Locale[] }>(`/store/locales`, {
       method: "GET",
       next,

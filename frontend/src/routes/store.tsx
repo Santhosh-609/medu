@@ -2,7 +2,7 @@ import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
 import { getRegion } from "@lib/data/regions"
 import StoreTemplate from "@modules/store/templates"
-import { notFound, useParams } from "next/navigation"
+import { notFound, useParams } from "@/lib/router"
 
 async function loadStore(countryCode: string) {
   const region = await getRegion(countryCode)
@@ -20,9 +20,7 @@ export default function StorePage() {
 
   if (loading || data === undefined) return <div className="content-container py-20" />
 
-  if (!data) {
-    notFound()
-  }
+  if (!data) return notFound()
 
   return <StoreTemplate currencyCode={data.currency_code} />
 }

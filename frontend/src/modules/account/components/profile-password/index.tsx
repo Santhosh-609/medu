@@ -3,7 +3,7 @@
 import React from "react"
 import Input from "@modules/common/components/input"
 import AccountInfo from "../account-info"
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 // TODO: Re-add toast notifications when Toaster component is implemented
 
 type MyInformationProps = {

@@ -1,8 +1,8 @@
 "use client"
 
-import { MagnifyingGlass } from "@medusajs/icons"
-import Link from "next/link"
-import { useParams } from "next/navigation"
+import { MagnifyingGlass } from "@/components/icons"
+import Link from "@/components/ui/link"
+import { useParams } from "@/lib/router"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { SearchClient } from "instantsearch.js"
 import {

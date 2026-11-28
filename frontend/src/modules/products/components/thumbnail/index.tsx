@@ -1,5 +1,5 @@
 import { Container, clx } from "@modules/common/components/ui"
-import Image from "next/image"
+import Image from "@/components/ui/image"
 import React from "react"
 
 import PlaceholderImage from "@modules/common/icons/placeholder-image"

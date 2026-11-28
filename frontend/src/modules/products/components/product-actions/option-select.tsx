@@ -1,4 +1,4 @@
-import { HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@/types/domain"
 import { clx } from "@modules/common/components/ui"
 import React from "react"
 
