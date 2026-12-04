@@ -16,11 +16,75 @@ Services:
 | Postgres | localhost:5432 | Database `scaper_choice` |
 | Redis | localhost:6379 | Session/cache store |
 
-Compose service / container names are `frontend`, `api`, `postgres` and
-`redis` (prefixed by the project name `scaper-choice`). The database volume is
-still named `backend-uploads` so existing data survives the service rename.
+The Compose project is `scaper-choice`. Services and container names:
 
-Stop with `bun run docker:down`. Data lives in the Docker volumes `scaper-choice_postgres-data` and `scaper-choice_backend-uploads`; it is not in git.
+| Service | Container | Host port |
+| --- | --- | --- |
+| `frontend` | `scaperchoice-frontend` | 8000 |
+| `api` | `scaperchoice-api` | 8001 |
+| `postgres` | `postgres` | 5432 |
+| `redis` | `redis` | 6379 |
+
+Start and stop the whole stack from the repository root:
+
+```bash
+bun run docker:up     # docker compose up --build -d
+bun run docker:down   # docker compose down
+```
+
+Database data lives in the Docker volume `scaper-choice_postgres-data`, which
+is not in git; `docker compose down` does not delete it. Uploaded images live
+in the gitignored host folder `backend/uploads/` (see below). To inspect or
+restart a single service, use `docker compose logs -f api`,
+`docker compose restart api`, etc.
+
+## Uploaded product images
+
+Images added through Medusa Admin are written to `backend/uploads/` on the
+host. Compose bind-mounts that folder at `/app/backend/.medusa/server/static`,
+the directory Medusa uses for uploads and for its hardcoded `/static` route.
+They are served at `http://localhost:8001/static/<file>` and survive
+`docker compose down` and image rebuilds.
+
+`backend/medusa-config.ts` configures the local file provider with
+`backend_url: http://localhost:8001/static`; the provider's default
+(`http://localhost:9000/static`) would store broken URLs. `FILE_BACKEND_URL`
+overrides that value if the API's public port changes. Catalogue images
+committed under `frontend/public/products/` are served by the frontend at
+`http://localhost:8000/products/<file>` instead.
+
+The frontend falls back to a product's first image when `thumbnail` is empty,
+because Medusa Admin does not always set it on upload.
+
+### Switching to S3-compatible storage (production)
+
+No code change is needed. Set `FILE_PROVIDER=s3` plus the `S3_*` variables in
+the root `.env` (all are listed in `.env.docker.example`) and recreate the API:
+
+```bash
+bun run docker:down
+bun run docker:up
+```
+
+Provider options live in `backend/medusa-config.ts`; they are read from the
+environment by the API container. `S3_FILE_URL` is the **public** base URL
+stored on products (no trailing slash) — use a CDN/custom domain, the S3
+bucket URL, MinIO's exposed URL, or a Cloudflare R2 custom/`r2.dev` domain.
+`S3_ENDPOINT` is the S3 API endpoint (MinIO: `http://minio:9000`; R2:
+`https://<account-id>.r2.cloudflarestorage.com`, region `auto`). MinIO needs
+`S3_FORCE_PATH_STYLE=true`; R2 and buckets with BucketOwnerEnforced need
+`S3_ACL=false`. `S3_PREFIX` scopes uploads to a folder in the bucket.
+For IAM-role/instance credentials set `S3_AUTHENTICATION_METHOD=s3-iam-role`
+and omit the access keys.
+
+Existing images keep the URLs they were saved with. Switching providers only
+affects new uploads; to move old images, copy them to the bucket and update the
+`image.url` / `product.thumbnail` rows (original values are backed up in
+`image_url_backup` and `product_thumbnail_backup`).
+
+Cloudflare Images / other non-S3 services need a custom File Module provider
+registered in `backend/medusa-config.ts`; the S3 path above covers R2, which
+is S3-compatible.
 
 ## First-time setup on a new machine
 

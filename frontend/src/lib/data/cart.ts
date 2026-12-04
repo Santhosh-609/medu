@@ -244,8 +244,14 @@ export async function initiatePaymentSession(
     ...(await getAuthHeaders()),
   }
 
+  // Medusa creates one payment collection per cart. The route is an upsert,
+  // so calling it again returns the existing collection.
+  const { payment_collection } = await commerce.store.payment
+    .createCollection(cart.id, headers)
+    .catch(medusaError)
+
   return commerce.store.payment
-    .initiatePaymentSession(cart, data, {}, headers)
+    .initiatePaymentSession(payment_collection.id, data, {}, headers)
     .then(async (resp) => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag, { expire: 0 })

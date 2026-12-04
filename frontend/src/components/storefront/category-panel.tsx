@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react"
 import { HttpTypes } from "@/types/domain"
 import Image from "@/components/ui/image"
+import { productImageUrl } from "@lib/util/product-image"
 
 import { SectionHeading, ViewAllLink } from "@/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -31,7 +32,7 @@ export default function CategoryPanel({
       id: category.id,
       name: category.name,
       href: `/categories/${category.handle}`,
-      image: matched?.thumbnail ?? products[index]?.thumbnail ?? null,
+      image: productImageUrl(matched) ?? productImageUrl(products[index]),
     }
   })
 

@@ -10,6 +10,7 @@ import { Badge, buttonVariants } from "@/components/ui"
 import { useWishlist } from "@/context/use-wishlist"
 import { cn } from "@/lib/cn"
 import { getProductPrice } from "@lib/util/get-product-price"
+import { productImageUrl } from "@lib/util/product-image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 function categoryOf(product: HttpTypes.StoreProduct) {
@@ -46,6 +47,7 @@ export default function ProductCard({
   const badge = badgeOf(product)
   const wished = has(product.id)
   const images = product.images ?? []
+  const thumbnail = productImageUrl(product)
   const secondImage = images[1]?.url
 
   const onAdd = async () => {
@@ -77,9 +79,9 @@ export default function ProductCard({
         className="relative block aspect-square w-full overflow-hidden rounded-media bg-[#f4f4f2]"
         aria-label={product.title}
       >
-        {product.thumbnail && (
+        {thumbnail && (
           <Image
-            src={product.thumbnail}
+            src={thumbnail}
             alt={product.title}
             fill
             priority={priority}
@@ -114,7 +116,7 @@ export default function ProductCard({
             id: product.id,
             handle: product.handle,
             title: product.title,
-            thumbnail: product.thumbnail,
+            thumbnail,
             price: price?.calculated_price,
           })
         }

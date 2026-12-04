@@ -6,6 +6,7 @@ import Image from "@/components/ui/image"
 import { useState } from "react"
 
 import { cn } from "@/lib/cn"
+import { productImageUrl } from "@lib/util/product-image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 /**
@@ -96,9 +97,9 @@ export default function CategoryMegaMenu({
                 className="group/mini flex flex-col gap-2 rounded-field bg-well p-2 transition-colors hover:bg-blue-tint"
               >
                 <span className="relative block aspect-square w-full overflow-hidden rounded-field bg-surface">
-                  {product.thumbnail && (
+                  {productImageUrl(product) && (
                     <Image
-                      src={product.thumbnail}
+                      src={productImageUrl(product)!}
                       alt={product.title}
                       fill
                       sizes="120px"

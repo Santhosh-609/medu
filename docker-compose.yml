@@ -56,10 +56,27 @@ services:
       STORE_CORS: ${STORE_CORS:-http://localhost:8000}
       ADMIN_CORS: ${ADMIN_CORS:-http://localhost:8001}
       AUTH_CORS: ${AUTH_CORS:-http://localhost:8001,http://localhost:8000}
+      # File storage: "local" (default) or "s3" (AWS S3 / MinIO / Cloudflare R2).
+      FILE_PROVIDER: ${FILE_PROVIDER:-local}
+      FILE_BACKEND_URL: ${FILE_BACKEND_URL:-http://localhost:8001/static}
+      S3_FILE_URL: ${S3_FILE_URL:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_SESSION_TOKEN: ${S3_SESSION_TOKEN:-}
+      S3_AUTHENTICATION_METHOD: ${S3_AUTHENTICATION_METHOD:-}
+      S3_REGION: ${S3_REGION:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_PREFIX: ${S3_PREFIX:-}
+      S3_CACHE_CONTROL: ${S3_CACHE_CONTROL:-}
+      S3_ACL: ${S3_ACL:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-}
     ports:
       - "8001:8001"
     volumes:
-      - backend-uploads:/app/backend/uploads
+      # The API runs from .medusa/server; that is where Medusa writes uploads
+      # and where its hardcoded /static route reads them from.
+      - ./backend/uploads:/app/backend/.medusa/server/static
     healthcheck:
       test:
         - CMD-SHELL

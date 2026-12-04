@@ -10,6 +10,7 @@ import { createPortal } from "react-dom"
 
 import { buttonVariants, IconButton } from "@/components/ui"
 import { getProductPrice } from "@lib/util/get-product-price"
+import { productImageUrl } from "@lib/util/product-image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const POPULAR = [
@@ -151,9 +152,9 @@ export default function SearchMenu({
                             className="search-result"
                           >
                             <span className="relative size-12 shrink-0 overflow-hidden rounded-field bg-well">
-                              {product.thumbnail && (
+                              {productImageUrl(product) && (
                                 <Image
-                                  src={product.thumbnail}
+                                  src={productImageUrl(product)!}
                                   alt={product.title}
                                   fill
                                   sizes="48px"

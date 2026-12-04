@@ -166,20 +166,41 @@ const store = {
       api.get("/store/collections", query, headers),
   },
   payment: {
+    createCollection: (
+      cartId: string,
+      headers?: Record<string, string>
+    ) =>
+      api.post<{ payment_collection: { id: string } }>(
+        "/store/payment-collections",
+        { cart_id: cartId },
+        undefined,
+        headers
+      ),
     initiatePaymentSession: (
-      cart: { id?: string; payment_collection?: { id?: string } | null },
+      collectionId: string,
       data: unknown,
       _query: unknown = {},
       headers?: Record<string, string>
     ) =>
       api.post(
-        `/store/payment-collections/${cart?.payment_collection?.id ?? cart?.id}/sessions`,
+        `/store/payment-collections/${collectionId}/payment-sessions`,
         data,
         undefined,
         headers
       ),
-    updatePaymentSession: (id: string, data: unknown, _query: unknown = {}, headers?: Record<string, string>) =>
-      api.post(`/store/payment-collections/${id}/sessions`, data, undefined, headers),
+    updatePaymentSession: (
+      collectionId: string,
+      sessionId: string,
+      data: unknown,
+      _query: unknown = {},
+      headers?: Record<string, string>
+    ) =>
+      api.post(
+        `/store/payment-collections/${collectionId}/payment-sessions/${sessionId}`,
+        data,
+        undefined,
+        headers
+      ),
   },
 }
 

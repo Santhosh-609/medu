@@ -9,6 +9,7 @@ import { usePageMeta } from "@/lib/use-page-meta"
 import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
 import { listProducts } from "@lib/data/products"
+import { productImageUrl } from "@lib/util/product-image"
 import { getRegion } from "@lib/data/regions"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import type { HttpTypes } from "@/types/domain"
@@ -84,24 +85,25 @@ export default function Home() {
   const { products, categories, collections } = data
 
   const slides: HeroSlide[] = products
-    .filter((product) => product.thumbnail)
+    .map((product) => ({ product, image: productImageUrl(product) }))
+    .filter((item) => item.image)
     .slice(0, 3)
-    .map((product) => ({
+    .map(({ product, image }) => ({
       id: product.id,
       subtitle: product.collection?.title || "Featured pick",
       title: product.title,
-      image: product.thumbnail!,
+      image: image!,
       href: `/products/${product.handle}`,
     }))
 
   return (
     <>
       <HeroSlider slides={slides} />
-      <TrustPills />
-      <CategoryPanel categories={categories} products={products} />
+      {/* <TrustPills />
+      <CategoryPanel categories={categories} products={products} /> */}
       <ProductRail title="New Arrivals" products={products.slice(0, 10)} />
-      <CollectionsStrip collections={collections as any} products={products} />
-      <ProductRail title="Top Deals" products={[...products].reverse().slice(0, 10)} countdown />
+      {/* <CollectionsStrip collections={collections as any} products={products} />
+      <ProductRail title="Top Deals" products={[...products].reverse().slice(0, 10)} countdown /> */}
 
       <section className="content-container pt-14 sm:pt-20">
         <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr] lg:items-center">
@@ -131,9 +133,9 @@ export default function Home() {
                   className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-float transition-transform hover:-translate-y-0.5"
                 >
                   <span className="relative size-12 shrink-0 overflow-hidden rounded-field bg-well">
-                    {product.thumbnail && (
+                    {productImageUrl(product) && (
                       <img
-                        src={product.thumbnail}
+                        src={productImageUrl(product)!}
                         alt=""
                         className="h-full w-full object-cover mix-blend-multiply"
                       />

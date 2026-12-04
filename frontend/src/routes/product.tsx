@@ -4,6 +4,7 @@ import { getRegion, listRegions } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
 import type { HttpTypes } from "@/types/domain"
 import { isVariantInStock } from "@lib/util/inventory"
+import { productImageUrl } from "@lib/util/product-image"
 import {
   buildProductStructuredData,
   getPricedVariants,
@@ -58,6 +59,7 @@ async function loadProduct(
   const productUrl = `${origin}/${countryCode}${path}`
   const description = pricedProduct.description || pricedProduct.title
   const title = `${pricedProduct.title} | ${STORE_NAME}`
+  const ogImage = productImageUrl(pricedProduct)
 
   const structuredData = buildProductStructuredData({
     product: pricedProduct,
@@ -87,7 +89,7 @@ async function loadProduct(
         title,
         description,
         url: productUrl,
-        images: pricedProduct.thumbnail ? [pricedProduct.thumbnail] : [],
+        images: ogImage ? [ogImage] : [],
       },
     },
   }

@@ -5,6 +5,7 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd())
 // Local Docker runs over plain HTTP, so browsers reject a Secure session
 // cookie. Production keeps the framework default (Secure).
 const isLocalHttp = process.env.MEDUSA_DISABLE_SECURE_COOKIES === "true"
+const env = (name: string) => process.env[name] || undefined
 
 /**
  * Small Vite plugin applied only to the Medusa Admin build. It changes the
@@ -29,6 +30,52 @@ module.exports = defineConfig({
       plugins: [...(config.plugins ?? []), adminBranding()],
     }),
   },
+  // Local file storage: the framework serves /static from <cwd>/static, and the
+  // API runs from .medusa/server, so that directory is bind-mounted from the
+  // host. Set FILE_PROVIDER=s3 to use any S3-compatible store (AWS S3, MinIO,
+  // Cloudflare R2) with the S3_* variables; no code change is needed.
+  modules: [
+    {
+      resolve: "@medusajs/medusa/file",
+      options: {
+        providers: [
+          process.env.FILE_PROVIDER === "s3"
+            ? {
+                resolve: "@medusajs/medusa/file-s3",
+                id: "s3",
+                options: {
+                  file_url: env("S3_FILE_URL"),
+                  access_key_id: env("S3_ACCESS_KEY_ID"),
+                  secret_access_key: env("S3_SECRET_ACCESS_KEY"),
+                  session_token: env("S3_SESSION_TOKEN"),
+                  authentication_method:
+                    env("S3_AUTHENTICATION_METHOD") || "access-key",
+                  region: env("S3_REGION"),
+                  bucket: env("S3_BUCKET"),
+                  endpoint: env("S3_ENDPOINT"),
+                  prefix: env("S3_PREFIX"),
+                  cache_control: env("S3_CACHE_CONTROL"),
+                  acl: env("S3_ACL") === "false" ? false : env("S3_ACL"),
+                  additional_client_config:
+                    env("S3_FORCE_PATH_STYLE") === "true"
+                      ? { forcePathStyle: true }
+                      : undefined,
+                },
+              }
+            : {
+                resolve: "@medusajs/medusa/file-local",
+                id: "local",
+                options: {
+                  upload_dir: "static",
+                  backend_url:
+                    process.env.FILE_BACKEND_URL ||
+                    "http://localhost:8001/static",
+                },
+              },
+        ],
+      },
+    },
+  ],
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
     redisUrl: process.env.REDIS_URL,

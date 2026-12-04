@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react"
 import { HttpTypes } from "@/types/domain"
 import Image from "@/components/ui/image"
+import { productImageUrl } from "@lib/util/product-image"
 
 import { SectionHeading, ViewAllLink } from "@/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -17,7 +18,7 @@ export default function CollectionsStrip({
   if (!collections.length) return null
 
   const imageFor = (collectionId: string) =>
-    products.find((product) => product.collection_id === collectionId)?.thumbnail
+    productImageUrl(products.find((product) => product.collection_id === collectionId))
 
   return (
     <section className="content-container pt-12 sm:pt-16">
