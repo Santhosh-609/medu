@@ -11,19 +11,31 @@ Services:
 
 | Service | URL | Notes |
 | --- | --- | --- |
-| Frontend | http://localhost:8000 | Static Vite+ SPA served by nginx |
+| Frontend (host, not Docker) | http://localhost:8000 | Vite+ dev server, run locally |
 | Medusa API / Admin | http://localhost:8001 / http://localhost:8001/app | Admin at `/app` |
 | Postgres | localhost:5432 | Database `scaper_choice` |
 | Redis | localhost:6379 | Session/cache store |
 
-The Compose project is `scaper-choice`. Services and container names:
+The Compose project is `scaper-choice` and contains only the backend services.
+Services and container names:
 
 | Service | Container | Host port |
 | --- | --- | --- |
-| `frontend` | `scaperchoice-frontend` | 8000 |
 | `api` | `scaperchoice-api` | 8001 |
 | `postgres` | `postgres` | 5432 |
 | `redis` | `redis` | 6379 |
+
+The frontend is intentionally excluded from Docker. Run it on the host while
+the containerized API is up:
+
+```bash
+cd frontend
+bun run dev          # or: vp run dev  -> http://localhost:8000
+```
+
+From the repository root you can also use `bun run frontend:dev`. Use
+`bun run docker:up` / `bun run docker:down` only for the backend services;
+`bun run dev` would start both workspaces locally and is not needed here.
 
 Start and stop the whole stack from the repository root:
 
@@ -97,9 +109,10 @@ Two things are per-environment:
    docker compose exec -T postgres psql -U postgres -d scaper_choice \
      -t -A -c "select token from api_key where type='publishable' limit 1;"
    ```
-   Put it in the root `.env` as `VITE_STORE_API_KEY`, then rebuild the frontend so Vite inlines it:
+   Put it in `frontend/.env` as `VITE_STORE_API_KEY` (copy `frontend/.env.example`
+   first), then restart the local dev server so Vite reloads the value:
    ```bash
-   docker compose up -d --build frontend
+   cd frontend && bun run dev
    ```
 2. **Admin user** — create your own:
    ```bash

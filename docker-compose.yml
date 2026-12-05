@@ -87,32 +87,8 @@ services:
       start_period: 30s
     command: ["sh", "-c", "node ./node_modules/.bin/medusa db:migrate && cd .medusa/server && node ../../node_modules/.bin/medusa start"]
 
-  frontend:
-    container_name: scaperchoice-frontend
-    image: scaperchoice-frontend:latest
-    build:
-      context: .
-      dockerfile: frontend/Dockerfile
-      args:
-        # Vite inlines VITE_* into the browser bundle at build time, so these
-        # must be URLs as seen from the host browser.
-        VITE_API_URL: ${FRONTEND_PUBLIC_BACKEND_URL:-http://localhost:8001}
-        VITE_STORE_API_KEY: ${VITE_STORE_API_KEY:-}
-        VITE_DEFAULT_REGION: ${NEXT_PUBLIC_DEFAULT_REGION:-in}
-        VITE_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-http://localhost:8000}
-    restart: unless-stopped
-    depends_on:
-      - api
-    ports:
-      - "8000:8000"
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - "wget -q -O - http://127.0.0.1:8000/ >/dev/null"
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 15s
+  # The frontend is intentionally not containerized. Run it on the host with
+  # `cd frontend && bun run dev` (Vite+ dev server on http://localhost:8000).
 
 volumes:
   postgres-data:
