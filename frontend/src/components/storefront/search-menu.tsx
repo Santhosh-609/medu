@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 
 import { buttonVariants, IconButton } from "@/components/ui"
+import { cn } from "@/lib/cn"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { productImageUrl } from "@lib/util/product-image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -34,8 +35,10 @@ function productCategory(product: HttpTypes.StoreProduct) {
  */
 export default function SearchMenu({
   products,
+  triggerClassName,
 }: {
   products: HttpTypes.StoreProduct[]
+  triggerClassName?: string
 }) {
   const { countryCode } = useParams<{ countryCode: string }>()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -74,7 +77,10 @@ export default function SearchMenu({
         aria-label="Search products"
         data-testid="nav-search-button"
         onClick={() => setSearchOpen(true)}
-        className="border-0 bg-well text-ink hover:bg-well/80"
+        className={cn(
+          "border-0 bg-well text-ink hover:bg-well/80",
+          triggerClassName
+        )}
       >
         <Search className="size-[18px]" aria-hidden />
       </IconButton>

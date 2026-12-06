@@ -1,6 +1,7 @@
 import WishlistProvider from "@/context/wishlist-provider"
 import { useAsyncData } from "@/lib/use-async"
-import { useParams } from "@/lib/router"
+import { useParams, usePathname } from "@/lib/router"
+import { cn } from "@/lib/cn"
 import { Outlet } from "react-router-dom"
 import { listCartOptions, retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
@@ -41,6 +42,7 @@ async function loadLayout(countryCode: string): Promise<LayoutData> {
 
 export default function MainLayout() {
   const { countryCode } = useParams<{ countryCode: string }>()
+  const pathname = usePathname()
   const { data } = useAsyncData(() => loadLayout(countryCode), [countryCode])
 
   const customer = data?.customer ?? null
@@ -50,18 +52,28 @@ export default function MainLayout() {
 
   return (
     <WishlistProvider>
-      <Header cartCount={cart?.items?.length ?? 0} products={products} />
-      {customer && cart && <CartMismatchBanner customer={customer} cart={cart} />}
-      {cart && (
-        <FreeShippingPriceNudge
-          variant="popup"
-          cart={cart}
-          shippingOptions={shippingOptions}
-        />
-      )}
-      <main className="min-h-[60vh]">
-        <Outlet />
-      </main>
+      <Header
+        cartCount={cart?.items?.length ?? 0}
+        products={products}
+        forceSolid={pathname === "/" && Boolean(customer && cart)}
+      />
+      <div className={cn(pathname !== "/" && "pt-[68px] lg:pt-[76px]")}>
+        {customer && cart && (
+          <div className={cn(pathname === "/" && "pt-[68px] lg:pt-[76px]")}>
+            <CartMismatchBanner customer={customer} cart={cart} />
+          </div>
+        )}
+        {cart && (
+          <FreeShippingPriceNudge
+            variant="popup"
+            cart={cart}
+            shippingOptions={shippingOptions}
+          />
+        )}
+        <main className="min-h-[60vh]">
+          <Outlet />
+        </main>
+      </div>
       <Footer />
     </WishlistProvider>
   )

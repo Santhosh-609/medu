@@ -1,6 +1,7 @@
 import CategoryPanel from "@/components/storefront/category-panel"
 import CollectionsStrip from "@/components/storefront/collections-strip"
 import HeroSlider, { type HeroSlide } from "@/components/storefront/hero-slider"
+import MainHero from "@/components/storefront/main-hero"
 import ProductRail from "@/components/storefront/product-rail"
 import TrustPills from "@/components/storefront/trust-pills"
 import { buttonVariants } from "@/components/ui"
@@ -98,7 +99,7 @@ export default function Home() {
 
   return (
     <>
-      <HeroSlider slides={slides} />
+      <MainHero />
       <TrustPills />
       <CategoryPanel categories={categories} products={products} />
       <ProductRail title="New Arrivals" products={products.slice(0, 10)} />
@@ -194,6 +195,10 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <div className="pt-14 sm:pt-20">
+        <HeroSlider slides={slides} />
+      </div>
     </>
   )
 }
