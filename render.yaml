@@ -1,0 +1,34 @@
+# Medusa API for Scaper Choice.
+# The database is hosted on Neon; only the long-running Node backend runs on Render.
+# Secrets marked sync:false are entered in the Render Dashboard when the
+# Blueprint is applied (never commit them here).
+services:
+  - type: web
+    name: scaper-choice-api
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 8001
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: STORE_CORS
+        sync: false
+      - key: ADMIN_CORS
+        sync: false
+      - key: AUTH_CORS
+        sync: false
+      - key: FILE_PROVIDER
+        value: local
+      - key: FILE_BACKEND_URL
+        sync: false
