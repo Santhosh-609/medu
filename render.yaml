@@ -23,12 +23,28 @@ services:
       - key: COOKIE_SECRET
         generateValue: true
       - key: STORE_CORS
-        sync: false
+        value: https://scaper-choice.pages.dev,https://7ecc5bbf.scaper-choice.pages.dev
       - key: ADMIN_CORS
-        sync: false
+        value: http://localhost:8001,https://scaper-choice.pages.dev
       - key: AUTH_CORS
-        sync: false
+        value: http://localhost:8001,http://localhost:8000,https://scaper-choice.pages.dev,https://7ecc5bbf.scaper-choice.pages.dev
       - key: FILE_PROVIDER
-        value: local
-      - key: FILE_BACKEND_URL
+        value: s3
+      - key: S3_BUCKET
+        value: product-images
+      - key: S3_AUTHENTICATION_METHOD
+        value: access-key
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      - key: S3_ACL
+        value: "false"
+      - key: S3_FILE_URL
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
         sync: false
