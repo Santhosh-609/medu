@@ -100,11 +100,12 @@ export default function Home() {
   return (
     <>
       <MainHero />
-      <TrustPills />
-      <CategoryPanel categories={categories} products={products} />
+      <HeroSlider slides={slides} />
+      {/* <TrustPills />
+      <CategoryPanel categories={categories} products={products} /> */}
       <ProductRail title="New Arrivals" products={products.slice(0, 10)} />
-      <CollectionsStrip collections={collections as any} products={products} />
-      <ProductRail title="Top Deals" products={[...products].reverse().slice(0, 10)} countdown />
+      {/* <CollectionsStrip collections={collections as any} products={products} />
+      <ProductRail title="Top Deals" products={[...products].reverse().slice(0, 10)} countdown /> */}
 
       <section className="content-container pt-14 sm:pt-20">
         <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr] lg:items-center">

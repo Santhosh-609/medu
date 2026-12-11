@@ -60,3 +60,4 @@ Thumbs.db
 
 # Local product uploads (bind-mounted into the API container)
 backend/uploads/
+.neon
