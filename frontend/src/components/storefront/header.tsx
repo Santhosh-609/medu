@@ -8,26 +8,23 @@ import { useEffect, useState } from "react"
 import SearchMenu from "@/components/storefront/search-menu"
 import { IconButton, buttonVariants } from "@/components/ui"
 import { cn } from "@/lib/cn"
+import { STORE_NAME } from "@lib/util/site"
+import {
+  HEADER_COPY,
+  HEADER_LOGO,
+  NAV_LINKS,
+  headerIconClass,
+  headerLinkClass,
+} from "@/lib/header"
 import { useWishlist } from "@/context/use-wishlist"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-] as const
-
 function Logo({ overlay }: { overlay: boolean }) {
   return (
-    <picture className="flex shrink-0 items-center" aria-label="Scaper Choice">
+    <picture className="flex shrink-0 items-center" aria-label={STORE_NAME}>
       <img
-        src={
-          overlay
-            ? "/logo/scaper-choice-black.svg"
-            : "/logo/scaper-choice-white.svg"
-        }
-        alt="Scaper Choice"
+        src={overlay ? HEADER_LOGO.onImage : HEADER_LOGO.onSurface}
+        alt={STORE_NAME}
         className="h-6 w-auto max-w-[170px] object-contain sm:h-7 sm:max-w-[190px]"
       />
     </picture>
@@ -68,13 +65,6 @@ export default function Header({
     return href === "/" ? path === "/" : path.startsWith(href)
   }
 
-  const iconClass = cn(
-    "relative flex size-10 items-center justify-center rounded-circle transition-colors",
-    overlay
-      ? "bg-white/10 text-white ring-1 ring-inset ring-white/25 hover:bg-white/20"
-      : "bg-well text-ink hover:text-blue"
-  )
-
   return (
     <div className="fixed inset-x-0 top-0 z-50">
       <header
@@ -89,30 +79,22 @@ export default function Header({
           <LocalizedClientLink
             href="/"
             className="shrink-0"
-            aria-label="Scaper Choice home"
+            aria-label={HEADER_COPY.homeLink}
             data-testid="nav-store-link"
           >
             <Logo overlay={overlay} />
           </LocalizedClientLink>
 
           <div className="ml-auto flex items-center gap-2 md:gap-5">
-            <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
-              {NAV.map(({ href, label }) => (
+            <nav
+              className="hidden items-center gap-1 md:flex"
+              aria-label={HEADER_COPY.mainNav}
+            >
+              {NAV_LINKS.map(({ href, label }) => (
                 <LocalizedClientLink
                   key={href}
                   href={href}
-                  className={cn(
-                    "rounded-field px-4 py-2 font-body text-sm font-semibold transition-colors",
-                    overlay
-                      ? cn(
-                          "text-white/85 hover:bg-white/10 hover:text-white",
-                          isActive(href) && "bg-white/10 text-white"
-                        )
-                      : cn(
-                          "hover:text-blue",
-                          isActive(href) ? "text-blue" : "text-ink-2"
-                        )
-                  )}
+                  className={headerLinkClass(isActive(href), overlay)}
                   data-testid={`nav-${label.toLowerCase()}-link`}
                 >
                   {label}
@@ -123,17 +105,13 @@ export default function Header({
             <div className="flex items-center gap-1 sm:gap-2">
               <SearchMenu
                 products={products}
-                triggerClassName={
-                  overlay
-                    ? "bg-none bg-white/10 text-white shadow-none ring-1 ring-inset ring-white/25 hover:bg-white/20"
-                    : "bg-well text-ink hover:bg-well/80 hover:text-blue"
-                }
+                triggerClassName={headerIconClass(overlay)}
               />
 
               <LocalizedClientLink
                 href="/wishlist"
-                aria-label="Wishlist"
-                className={cn(iconClass, "hidden md:flex")}
+                aria-label={HEADER_COPY.wishlist}
+                className={headerIconClass(overlay, "hidden md:flex")}
                 data-testid="nav-wishlist-link"
               >
                 <Heart className="size-[18px]" aria-hidden />
@@ -142,8 +120,8 @@ export default function Header({
 
               <LocalizedClientLink
                 href="/account"
-                aria-label="Account"
-                className={cn(iconClass, "hidden md:flex")}
+                aria-label={HEADER_COPY.account}
+                className={headerIconClass(overlay, "hidden md:flex")}
                 data-testid="nav-account-link"
               >
                 <UserRound className="size-[18px]" aria-hidden />
@@ -151,8 +129,8 @@ export default function Header({
 
               <LocalizedClientLink
                 href="/cart"
-                aria-label="Cart"
-                className={iconClass}
+                aria-label={HEADER_COPY.cart}
+                className={headerIconClass(overlay)}
                 data-testid="nav-cart-link"
               >
                 <ShoppingBag className="size-[18px]" aria-hidden />
@@ -160,13 +138,12 @@ export default function Header({
               </LocalizedClientLink>
 
               <IconButton
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-label={
+                  menuOpen ? HEADER_COPY.closeMenu : HEADER_COPY.openMenu
+                }
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((value) => !value)}
-                className={cn(
-                  "border-0 bg-transparent md:hidden",
-                  overlay ? "text-white hover:text-white/70" : "text-ink hover:text-blue"
-                )}
+                className={headerIconClass(overlay, "md:hidden")}
               >
                 {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
               </IconButton>
@@ -177,8 +154,11 @@ export default function Header({
 
       {menuOpen && (
         <div className="animate-overlay-in border-b border-line bg-surface px-4 pb-6 pt-2 shadow-float md:hidden">
-          <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-            {NAV.map(({ href, label }) => (
+          <nav
+            className="flex flex-col gap-1"
+            aria-label={HEADER_COPY.mobileNav}
+          >
+            {NAV_LINKS.map(({ href, label }) => (
               <LocalizedClientLink
                 key={href}
                 href={href}
@@ -202,7 +182,7 @@ export default function Header({
             data-testid="mobile-nav-wishlist-link"
           >
             <Heart className="size-[18px]" aria-hidden />
-            Wishlist
+            {HEADER_COPY.wishlist}
             {wishlistCount > 0 && (
               <span className="ml-auto rounded-circle bg-blue px-2 py-0.5 text-xs font-semibold leading-5 text-white">
                 {wishlistCount > 99 ? "99+" : wishlistCount}
@@ -216,7 +196,7 @@ export default function Header({
               "justify-start"
             )}
           >
-            <UserRound className="size-4" /> My account
+            <UserRound className="size-4" /> {HEADER_COPY.myAccount}
           </LocalizedClientLink>
         </div>
       )}

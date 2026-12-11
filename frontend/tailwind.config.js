@@ -51,9 +51,9 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-body)", "Manrope", "sans-serif"],
-        display: ["var(--font-display)", "DM Sans", "sans-serif"],
-        body: ["var(--font-body)", "Manrope", "sans-serif"],
+        sans: ["var(--font-body)", "Ubuntu", "sans-serif"],
+        display: ["var(--font-display)", "Ubuntu", "sans-serif"],
+        body: ["var(--font-body)", "Ubuntu", "sans-serif"],
       },
       borderRadius: {
         none: "0px",
