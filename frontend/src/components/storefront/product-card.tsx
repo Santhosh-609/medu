@@ -21,14 +21,11 @@ import {
   productStockDotClass,
   productStepperClass,
 } from "@/lib/product-card"
+import { productCategory } from "@/lib/product-search"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { isVariantInStock } from "@lib/util/inventory"
 import { productImageUrl } from "@lib/util/product-image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-
-function categoryOf(product: HttpTypes.StoreProduct) {
-  return product.categories?.[0]?.name || product.type?.value || "Collection"
-}
 
 function badgeOf(product: HttpTypes.StoreProduct) {
   const price = getProductPrice({ product }).cheapestPrice
@@ -161,9 +158,11 @@ export default function ProductCard({
       </button>
 
       <div className="flex flex-1 flex-col px-2.5 pb-2 pt-3 sm:px-3">
-        <p className="font-body text-[11px] font-semibold uppercase tracking-[0.12em] text-slate">
-          {categoryOf(product)}
-        </p>
+        {productCategory(product) && (
+          <p className="font-body text-[11px] font-semibold uppercase tracking-[0.12em] text-slate">
+            {productCategory(product)}
+          </p>
+        )}
         <LocalizedClientLink href={`/products/${product.handle}`}>
           <h3 className="mt-1 line-clamp-2 min-h-[38px] font-body text-sm font-bold leading-[1.38] text-ink transition-colors hover:text-blue">
             {product.title}

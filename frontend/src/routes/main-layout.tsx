@@ -34,7 +34,7 @@ async function loadLayout(countryCode: string): Promise<LayoutData> {
     countryCode,
     queryParams: {
       limit: 60,
-      fields: "*variants.calculated_price,+metadata,+tags,+categories,+collection_id",
+      fields: "*variants.calculated_price,+metadata,+tags,*categories,+collection_id",
     },
   }).catch(() => ({ response: { products: [], count: 0 } }))
 

@@ -29,7 +29,7 @@ async function loadShop(countryCode: string): Promise<ShopData | null> {
       queryParams: {
         limit: 100,
         fields:
-          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+categories",
+          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*categories",
       },
     }).catch(() => ({ response: { products: [], count: 0 } })),
   ])

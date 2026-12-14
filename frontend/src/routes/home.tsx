@@ -57,7 +57,7 @@ async function loadHome(countryCode: string): Promise<HomeData | null> {
       queryParams: {
         limit: 50,
         fields:
-          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.images,+metadata,+tags,+categories",
+          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.images,+metadata,+tags,*categories",
       },
     }),
     listCategories({ fields: "id,name,handle,parent_category_id" }).catch(() => []),

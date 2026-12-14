@@ -22,7 +22,7 @@ export const SEARCH_SUGGESTIONS = [
 ] as const
 
 export function productCategory(product: HttpTypes.StoreProduct) {
-  return product.categories?.[0]?.name || product.type?.value || "Collection"
+  return product.categories?.[0]?.name || product.type?.value || ""
 }
 
 /** One matching rule used by both the header sheet and the shop grid. */
