@@ -1,4 +1,5 @@
 import WishlistProvider from "@/context/wishlist-provider"
+import { useEffect } from "react"
 import { useAsyncData } from "@/lib/use-async"
 import { useParams, usePathname } from "@/lib/router"
 import { cn } from "@/lib/cn"
@@ -43,7 +44,14 @@ async function loadLayout(countryCode: string): Promise<LayoutData> {
 export default function MainLayout() {
   const { countryCode } = useParams<{ countryCode: string }>()
   const pathname = usePathname()
-  const { data } = useAsyncData(() => loadLayout(countryCode), [countryCode])
+  const { data, reload } = useAsyncData(() => loadLayout(countryCode), [countryCode])
+
+  // Cart changes from product cards refresh the header count without
+  // reloading the page's own data (which would reset an in-progress stepper).
+  useEffect(() => {
+    window.addEventListener("frontend:cart-changed", reload)
+    return () => window.removeEventListener("frontend:cart-changed", reload)
+  }, [reload])
 
   const customer = data?.customer ?? null
   const cart = data?.cart ?? null

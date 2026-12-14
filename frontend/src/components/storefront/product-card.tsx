@@ -1,15 +1,28 @@
 "use client"
 
-import { Heart, Plus } from "lucide-react"
+import { Heart, Minus, Plus } from "lucide-react"
 import { HttpTypes } from "@/types/domain"
 import Image from "@/components/ui/image"
 import { useParams } from "@/lib/router"
 import { useState } from "react"
 
-import { Badge, buttonVariants } from "@/components/ui"
+import { Badge, Button } from "@/components/ui"
 import { useWishlist } from "@/context/use-wishlist"
 import { cn } from "@/lib/cn"
+import { addCartItem, updateCartItemQuantity } from "@/lib/cart-actions"
+import {
+  PRODUCT_CARD_COPY,
+  PRODUCT_CARD_MAX_QUANTITY,
+  productCardActionsClass,
+  productCartButtonClass,
+  productStepperButtonClass,
+  productStepperQuantityClass,
+  productStockClass,
+  productStockDotClass,
+  productStepperClass,
+} from "@/lib/product-card"
 import { getProductPrice } from "@lib/util/get-product-price"
+import { isVariantInStock } from "@lib/util/inventory"
 import { productImageUrl } from "@lib/util/product-image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
@@ -41,34 +54,53 @@ export default function ProductCard({
 }) {
   const { countryCode } = useParams<{ countryCode: string }>()
   const { has, toggle } = useWishlist()
-  const [added, setAdded] = useState(false)
-  const [adding, setAdding] = useState(false)
+  const [quantity, setQuantity] = useState<number | null>(null)
+  const [lineId, setLineId] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
   const price = getProductPrice({ product }).cheapestPrice
   const badge = badgeOf(product)
   const wished = has(product.id)
   const images = product.images ?? []
   const thumbnail = productImageUrl(product)
   const secondImage = images[1]?.url
+  const inStock = product.variants?.some((variant) => isVariantInStock(variant)) ?? false
 
   const onAdd = async () => {
-    const variantId =
-      product.variants?.find(
-        (variant) => (variant as { saleable?: boolean }).saleable
-      )?.id ?? product.variants?.[0]?.id
-    if (!variantId || adding) return
-    setAdding(true)
+    const variant =
+      product.variants?.find((item) => isVariantInStock(item)) ??
+      product.variants?.[0]
+    if (!variant?.id || busy) return
+
+    setBusy(true)
     try {
-      const response = await fetch("/api/cart/add", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ variantId, quantity: 1, countryCode }),
-      })
-      if (response.ok) {
-        setAdded(true)
-        window.setTimeout(() => setAdded(false), 1800)
-      }
+      const result = await addCartItem({ variantId: variant.id, countryCode })
+      setLineId(result.lineId)
+      setQuantity(result.quantity)
+    } catch {
+      setLineId(null)
+      setQuantity(null)
     } finally {
-      setAdding(false)
+      setBusy(false)
+    }
+  }
+
+  const changeQuantity = async (next: number) => {
+    if (!lineId || busy || next > PRODUCT_CARD_MAX_QUANTITY) return
+
+    setBusy(true)
+    try {
+      const result = await updateCartItemQuantity(lineId, next)
+      if (result === null) {
+        setLineId(null)
+        setQuantity(null)
+      } else {
+        setQuantity(result)
+      }
+    } catch {
+      // Keep the current quantity if the update fails.
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -148,30 +180,62 @@ export default function ProductCard({
           )}
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
-          <LocalizedClientLink
-            href={`/products/${product.handle}`}
-            className="font-body text-xs font-semibold text-ink-2 hover:text-blue"
-          >
-            View details
-          </LocalizedClientLink>
-          <button
-            type="button"
-            onClick={onAdd}
-            disabled={adding}
-            className={buttonVariants({
-              variant: added ? "soft" : "primary",
-              size: "sm",
-              shape: "pill",
-              className: "px-4 text-xs",
-            })}
-          >
-            {added ? "Added" : (
-              <>
-                <Plus className="size-3.5" /> Add
-              </>
-            )}
-          </button>
+        <div className={productCardActionsClass()}>
+          <span className={productStockClass(inStock)}>
+            <span className={productStockDotClass(inStock)} aria-hidden />
+            {inStock ? PRODUCT_CARD_COPY.inStock : PRODUCT_CARD_COPY.outOfStock}
+          </span>
+
+          {quantity !== null && lineId ? (
+            <div className={productStepperClass()}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                shape="pill"
+                aria-label={PRODUCT_CARD_COPY.decrease}
+                disabled={busy}
+                onClick={() => changeQuantity(quantity - 1)}
+                className={productStepperButtonClass()}
+              >
+                <Minus />
+              </Button>
+              <span
+                className={productStepperQuantityClass()}
+                aria-live="polite"
+              >
+                {quantity}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                shape="pill"
+                aria-label={PRODUCT_CARD_COPY.increase}
+                disabled={busy || quantity >= PRODUCT_CARD_MAX_QUANTITY}
+                onClick={() => changeQuantity(quantity + 1)}
+                className={productStepperButtonClass()}
+              >
+                <Plus />
+              </Button>
+            </div>
+          ) : (
+            <Button
+              variant="primary"
+              size="sm"
+              shape="pill"
+              disabled={!inStock || busy}
+              onClick={onAdd}
+              className={productCartButtonClass()}
+            >
+              {busy ? (
+                PRODUCT_CARD_COPY.adding
+              ) : (
+                <>
+                  <Plus className="size-3.5" />
+                  {PRODUCT_CARD_COPY.add}
+                </>
+              )}
+            </Button>
+          )}
         </div>
       </div>
     </article>

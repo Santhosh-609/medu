@@ -160,6 +160,10 @@ module.exports = {
           "0%": { transform: "scale(1)" },
           "100%": { transform: "scale(1.08)" },
         },
+        "quantity-in": {
+          "0%": { opacity: "0", transform: "scaleX(0.6)" },
+          "100%": { opacity: "1", transform: "scaleX(1)" },
+        },
       },
       animation: {
         ring: "ring 2.2s cubic-bezier(0.5, 0, 0.5, 1) infinite",
@@ -178,6 +182,7 @@ module.exports = {
         "overlay-in": "overlay-in 180ms ease-out",
         "sheet-up": "sheet-up 260ms cubic-bezier(0,0,.3,1)",
         kenburns: "kenburns 5s ease-out both",
+        "quantity-in": "quantity-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1)",
       },
     },
   },
