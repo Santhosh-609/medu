@@ -1,18 +1,17 @@
 import { notFound, useParams } from "@/lib/router"
 
-import CategoryMegaMenu from "@/components/storefront/category-mega-menu"
+import ShopView from "@/components/storefront/shop-view"
 import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
 import { listCategories } from "@lib/data/categories"
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
-import StoreTemplate from "@modules/store/templates"
 import type { HttpTypes } from "@/types/domain"
 
 type ShopData = {
-  region: HttpTypes.StoreRegion
   categories: HttpTypes.StoreProductCategory[]
   products: HttpTypes.StoreProduct[]
+  categoryProducts: Record<string, string[]>
 }
 
 async function loadShop(countryCode: string): Promise<ShopData | null> {
@@ -27,14 +26,27 @@ async function loadShop(countryCode: string): Promise<ShopData | null> {
     }).catch(() => []),
     listProducts({
       countryCode,
-      queryParams: { limit: 30, fields: "*variants.calculated_price,+categories" },
+      queryParams: { limit: 100, fields: "*variants.calculated_price,+categories" },
     }).catch(() => ({ response: { products: [], count: 0 } })),
   ])
 
+  // The store API doesn't expose product.categories reliably, so resolve
+  // membership through its category_id filter once and reuse it for the pills.
+  const categoryEntries = await Promise.all(
+    categories.map(async (category) => {
+      const { response: categoryResponse } = await listProducts({
+        countryCode,
+        queryParams: { limit: 100, fields: "id", category_id: [category.id] },
+      }).catch(() => ({ response: { products: [] } }))
+
+      return [category.id, categoryResponse.products.map((product) => product.id)]
+    })
+  )
+
   return {
-    region,
     categories,
     products: response.products,
+    categoryProducts: Object.fromEntries(categoryEntries),
   }
 }
 
@@ -51,12 +63,13 @@ export default function ShopPage() {
 
   if (!data) return notFound()
 
-  const { region, categories, products } = data
+  const { categories, products, categoryProducts } = data
 
   return (
-    <>
-      <CategoryMegaMenu categories={categories} products={products} />
-      <StoreTemplate currencyCode={region.currency_code} />
-    </>
+    <ShopView
+      categories={categories}
+      products={products}
+      categoryProducts={categoryProducts}
+    />
   )
 }

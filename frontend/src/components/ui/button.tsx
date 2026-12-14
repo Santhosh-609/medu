@@ -13,9 +13,9 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-blue-key text-white shadow-[inset_0_1px_rgba(255,255,255,.25),inset_0_-2px_rgba(0,0,0,.25),0_5px_12px_-4px_rgba(5,76,180,.7)] hover:brightness-110",
+          "bg-blue-key text-white shadow-key hover:brightness-110",
         key: "key-button text-ink hover:brightness-[0.985]",
-        dark: "bg-black-key text-white shadow-[inset_0_1px_rgba(255,255,255,.18),0_2px_4px_rgba(0,0,0,.4)] hover:brightness-125",
+        dark: "bg-black-key text-white shadow-key hover:brightness-125",
         outline:
           "border border-line bg-surface text-ink hover:border-blue hover:text-blue",
         soft: "bg-blue-tint text-blue hover:bg-blue/15",

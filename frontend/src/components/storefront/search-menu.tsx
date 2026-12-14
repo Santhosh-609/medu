@@ -8,24 +8,18 @@ import { useParams } from "@/lib/router"
 import { useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 
+import SearchField from "@/components/storefront/search-field"
 import { buttonVariants, IconButton } from "@/components/ui"
 import { cn } from "@/lib/cn"
+import {
+  filterProducts,
+  productCategory,
+  SEARCH_COPY,
+  SEARCH_SUGGESTIONS,
+} from "@/lib/product-search"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { productImageUrl } from "@lib/util/product-image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-
-const POPULAR = [
-  { label: "LED Lights", term: "light" },
-  { label: "Canister Filters", term: "filter" },
-  { label: "Aquasoil", term: "soil" },
-  { label: "Planted Tanks", term: "planted" },
-  { label: "Nano Tanks", term: "nano" },
-  { label: "New in", term: "new" },
-]
-
-function productCategory(product: HttpTypes.StoreProduct) {
-  return product.categories?.[0]?.name || product.type?.value || "Collection"
-}
 
 /**
  * Search icon + full-screen search sheet.
@@ -44,17 +38,10 @@ export default function SearchMenu({
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState("")
 
-  const results = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    if (!term) return []
-    return products
-      .filter((product) =>
-        `${product.title} ${product.description ?? ""} ${productCategory(product)}`
-          .toLowerCase()
-          .includes(term)
-      )
-      .slice(0, 6)
-  }, [products, query])
+  const results = useMemo(
+    () => filterProducts(products, query).slice(0, 6),
+    [products, query]
+  )
 
   useEffect(() => {
     if (!searchOpen) return
@@ -110,21 +97,12 @@ export default function SearchMenu({
               </IconButton>
             </div>
 
-            <div className="relative">
-              <span className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate" aria-hidden>
-                <Search className="size-5" />
-              </span>
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search products…"
-                aria-label="Search products"
-                autoFocus
-                className="search-input"
-                data-testid="search-input"
-              />
-            </div>
+            <SearchField
+              value={query}
+              onChange={setQuery}
+              autoFocus
+              testId="search-input"
+            />
 
             {!query.trim() ? (
               <div className="mt-8">
@@ -132,7 +110,7 @@ export default function SearchMenu({
                   Popular right now
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {POPULAR.map(({ label, term }) => (
+                  {SEARCH_SUGGESTIONS.map(({ label, term }) => (
                     <button
                       key={label}
                       type="button"
@@ -186,7 +164,7 @@ export default function SearchMenu({
                   </ul>
                 ) : (
                   <p className="rounded-field border border-line bg-surface px-4 py-6 text-center text-sm text-ink-2">
-                    No matches for “{query}”. Try “tee”, “hoodie” or “mug”.
+                    {SEARCH_COPY.noMatches} for “{query}”.
                   </p>
                 )}
 
@@ -201,7 +179,7 @@ export default function SearchMenu({
             )}
 
             <p className="mt-10 text-[11px] uppercase tracking-[0.18em] text-slate/70">
-              Press Esc to close
+              {SEARCH_COPY.pressEsc}
             </p>
           </div>
         </div>,

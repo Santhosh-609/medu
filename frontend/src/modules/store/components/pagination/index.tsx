@@ -1,15 +1,20 @@
 "use client"
 
 import { clx } from "@modules/common/components/ui"
+import { Button } from "@/components/ui"
 import { usePathname, useRouter, useSearchParams } from "@/lib/router"
 
 export function Pagination({
   page,
   totalPages,
+  variant = "text",
+  onPageChange,
   'data-testid': dataTestid
 }: {
   page: number
   totalPages: number
+  variant?: "text" | "circle"
+  onPageChange?: (page: number) => void
   'data-testid'?: string
 }) {
   const router = useRouter()
@@ -22,6 +27,11 @@ export function Pagination({
 
   // Function to handle page changes
   const handlePageChange = (newPage: number) => {
+    if (onPageChange) {
+      onPageChange(newPage)
+      return
+    }
+
     const params = new URLSearchParams(searchParams)
     params.set("page", newPage.toString())
     router.push(`${pathname}?${params.toString()}`)
@@ -32,24 +42,51 @@ export function Pagination({
     p: number,
     label: string | number,
     isCurrent: boolean
-  ) => (
-    <button
-      key={p}
-      className={clx("txt-xlarge-plus text-ui-fg-muted", {
-        "text-ui-fg-base hover:text-ui-fg-subtle": isCurrent,
-      })}
-      disabled={isCurrent}
-      onClick={() => handlePageChange(p)}
-    >
-      {label}
-    </button>
-  )
+  ) => {
+    if (variant === "circle") {
+      return (
+        <Button
+          key={p}
+          type="button"
+          variant={isCurrent ? "primary" : "outline"}
+          size="icon"
+          shape="pill"
+          aria-label={`Page ${p}`}
+          aria-current={isCurrent ? "page" : undefined}
+          disabled={isCurrent}
+          className={clx(
+            "text-sm",
+            !isCurrent && "border-line/70 bg-well text-ink-2 shadow-sink"
+          )}
+          onClick={() => handlePageChange(p)}
+        >
+          {label}
+        </Button>
+      )
+    }
+
+    return (
+      <button
+        key={p}
+        className={clx("txt-xlarge-plus text-ui-fg-muted", {
+          "text-ui-fg-base hover:text-ui-fg-subtle": isCurrent,
+        })}
+        disabled={isCurrent}
+        onClick={() => handlePageChange(p)}
+      >
+        {label}
+      </button>
+    )
+  }
 
   // Function to render ellipsis
   const renderEllipsis = (key: string) => (
     <span
       key={key}
-      className="txt-xlarge-plus text-ui-fg-muted items-center cursor-default"
+      className={clx("txt-xlarge-plus text-ui-fg-muted cursor-default", {
+        "flex size-10 items-center justify-center rounded-circle bg-well text-sm":
+          variant === "circle",
+      })}
     >
       ...
     </span>
@@ -108,7 +145,12 @@ export function Pagination({
   // Render the component
   return (
     <div className="flex justify-center w-full mt-12">
-      <div className="flex gap-3 items-end" data-testid={dataTestid}>{renderPageButtons()}</div>
+      <div
+        className={clx("flex items-center", variant === "circle" ? "gap-2" : "gap-3 items-end")}
+        data-testid={dataTestid}
+      >
+        {renderPageButtons()}
+      </div>
     </div>
   )
 }
