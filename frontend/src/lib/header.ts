@@ -40,20 +40,31 @@ export function headerIconClass(overlay: boolean, extra?: string) {
 
 /**
  * Links have no chip background in either state: white/off-white on the hero,
- * ink/gray on the solid header. The active item is marked with an underline.
+ * ink/gray on the solid header. The active item is marked by the sliding track
+ * below the nav, not by the text itself.
  */
 export function headerLinkClass(active: boolean, overlay: boolean) {
   return cn(
     "rounded-field px-4 py-2 font-body text-sm font-semibold transition-colors",
-    "underline-offset-8",
     overlay
-      ? cn(
-          "text-white/70 hover:text-white",
-          active && "text-white decoration-white underline decoration-2"
-        )
-      : cn(
-          "text-ink-2 hover:text-ink",
-          active && "text-ink decoration-ink underline decoration-2"
-        )
+      ? cn("text-white/70 hover:text-white", active && "text-white")
+      : cn("text-ink-2 hover:text-ink", active && "text-ink")
+  )
+}
+
+/**
+ * The shared active-link indicator: one rounded bar that slides along the nav
+ * so every link appears to share the same track. `visible` hides the bar when
+ * the current route matches none of the nav items (cart, account, checkout...).
+ */
+export function headerNavTrackClass(visible: boolean, overlay: boolean) {
+  return cn(
+    // Fixed 40px pill, centred on the active link, so every tab shares the
+    // same indicator length regardless of its label width.
+    "pointer-events-none absolute bottom-0.5 left-0 h-0.5 w-10 -translate-x-1/2 rounded-full",
+    "transition-[left,background-color,opacity] duration-300 ease-out",
+    "motion-reduce:transition-none",
+    overlay ? "bg-white" : "bg-ink",
+    visible ? "opacity-100" : "opacity-0"
   )
 }

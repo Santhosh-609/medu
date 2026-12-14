@@ -5,6 +5,7 @@ import { HttpTypes } from "@/types/domain"
 import { usePathname } from "@/lib/router"
 import { useEffect, useState } from "react"
 
+import HeaderNav from "@/components/storefront/header-nav"
 import SearchMenu from "@/components/storefront/search-menu"
 import { IconButton, buttonVariants } from "@/components/ui"
 import { cn } from "@/lib/cn"
@@ -14,7 +15,6 @@ import {
   HEADER_LOGO,
   NAV_LINKS,
   headerIconClass,
-  headerLinkClass,
 } from "@/lib/header"
 import { useWishlist } from "@/context/use-wishlist"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -86,21 +86,7 @@ export default function Header({
           </LocalizedClientLink>
 
           <div className="ml-auto flex items-center gap-2 md:gap-5">
-            <nav
-              className="hidden items-center gap-1 md:flex"
-              aria-label={HEADER_COPY.mainNav}
-            >
-              {NAV_LINKS.map(({ href, label }) => (
-                <LocalizedClientLink
-                  key={href}
-                  href={href}
-                  className={headerLinkClass(isActive(href), overlay)}
-                  data-testid={`nav-${label.toLowerCase()}-link`}
-                >
-                  {label}
-                </LocalizedClientLink>
-              ))}
-            </nav>
+            <HeaderNav pathname={pathname || "/"} overlay={overlay} />
 
             <div className="flex items-center gap-1 sm:gap-2">
               <SearchMenu
