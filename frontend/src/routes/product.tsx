@@ -47,7 +47,11 @@ async function loadProduct(
 
   const pricedProduct = await listProducts({
     countryCode,
-    queryParams: { handle },
+    queryParams: {
+      handle,
+      fields:
+        "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.images,*variants.options,*categories,+metadata,+tags",
+    },
   }).then(({ response }) => response.products[0])
 
   if (!pricedProduct) {

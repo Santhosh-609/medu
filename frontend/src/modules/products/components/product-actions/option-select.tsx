@@ -1,6 +1,7 @@
 import { HttpTypes } from "@/types/domain"
-import { clx } from "@modules/common/components/ui"
 import React from "react"
+
+import { productOptionClass } from "@/lib/product"
 
 type OptionSelectProps = {
   option: HttpTypes.StoreProductOption
@@ -24,16 +25,18 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
   const filteredOptions = (option.values ?? []).map((v) => v.value)
 
   return (
-    <fieldset className="flex flex-col gap-y-3" disabled={disabled}>
-      <legend className="text-sm mb-3">Select {title}</legend>
+    <fieldset className="m-0 min-w-0 border-0 p-0" disabled={disabled}>
+      <legend className="mb-3 font-body text-[11px] font-bold uppercase tracking-[0.12em] text-slate">
+        {title}
+      </legend>
       <div
-        className="flex flex-wrap justify-between gap-2"
+        className="flex flex-wrap gap-2"
         data-testid={dataTestId}
       >
         {filteredOptions.map((v) => {
           const id = `${name}-${v}`.replace(/[^A-Za-z0-9_-]/g, "-")
           return (
-            <div key={v} className="flex-1">
+            <div key={v}>
               <input
                 type="radio"
                 id={id}
@@ -45,14 +48,7 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
               />
               <label
                 htmlFor={id}
-                className={clx(
-                  "flex items-center justify-center cursor-pointer border-ui-border-base bg-ui-bg-subtle border text-small-regular h-10 rounded-rounded p-2 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-1 peer-disabled:cursor-not-allowed",
-                  {
-                    "border-ui-border-interactive": v === current,
-                    "hover:shadow-elevation-card-rest transition-shadow ease-in-out duration-150":
-                      v !== current,
-                  }
-                )}
+                className={productOptionClass(v === current)}
                 data-testid="option-button"
               >
                 {v}

@@ -5,6 +5,8 @@ import { useIntersection } from "@lib/hooks/use-in-view"
 import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
 import { HttpTypes } from "@/types/domain"
+import { Minus, Plus } from "lucide-react"
+import { Badge } from "@/components/ui"
 import { Button } from "@modules/common/components/ui"
 import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
@@ -46,6 +48,7 @@ export default function ProductActions({
   )
   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
+  const [quantity, setQuantity] = useState(1)
   const countryCode = useParams().countryCode as string
 
   const selectedVariant = useMemo(() => {
@@ -110,6 +113,20 @@ export default function ProductActions({
     [selectedVariant]
   )
 
+  // Backorder / unmanaged variants allow a sensible default; otherwise cap at
+  // what is actually available so the stepper never offers an invalid amount.
+  const maxQuantity = useMemo(() => {
+    const variant = selectedVariant
+    if (!variant || !variant.manage_inventory || variant.allow_backorder) {
+      return 10
+    }
+    return Math.max(1, variant.inventory_quantity ?? 1)
+  }, [selectedVariant])
+
+  useEffect(() => {
+    setQuantity((current) => Math.min(Math.max(current, 1), maxQuantity))
+  }, [maxQuantity])
+
   const actionsRef = useRef<HTMLDivElement>(null)
 
   const inView = useIntersection(actionsRef, "0px")
@@ -122,7 +139,7 @@ export default function ProductActions({
 
     await addToCart({
       variantId: selectedVariant.id,
-      quantity: 1,
+      quantity,
       countryCode,
     })
     notifyCartUpdated()
@@ -137,12 +154,15 @@ export default function ProductActions({
 
   return (
     <>
-      <div className="flex flex-col gap-y-2" ref={actionsRef}>
+      <div
+        ref={actionsRef}
+        className="flex flex-col gap-5 rounded-card border border-line/70 bg-surface p-5 shadow-float sm:p-6"
+      >
         <form
           method="post"
           action="/cart/add"
           onSubmit={handleSubmit}
-          className="flex flex-col gap-y-2"
+          className="flex flex-col gap-5"
           {...{
             toolname: "add_to_cart",
             tooldescription:
@@ -155,74 +175,115 @@ export default function ProductActions({
             name="variant_id"
             value={isValidVariant ? selectedVariant?.id ?? "" : ""}
           />
-          <input type="hidden" name="quantity" value="1" />
-          <div>
-            {(product.variants?.length ?? 0) > 1 && (
-              <div className="flex flex-col gap-y-4">
-                {(product.options || []).map((option) => {
-                  return (
-                    <div key={option.id}>
-                      <OptionSelect
-                        option={option}
-                        current={options[option.id]}
-                        updateOption={setOptionValue}
-                        title={option.title ?? ""}
-                        name={`options[${option.id}]`}
-                        data-testid="product-options"
-                        disabled={!!disabled || isAdding}
-                      />
-                    </div>
-                  )
-                })}
-                <Divider />
-              </div>
-            )}
-          </div>
+          <input type="hidden" name="quantity" value={quantity} />
+
+          {(product.variants?.length ?? 0) > 1 && (
+            <div className="flex flex-col gap-5">
+              {(product.options || []).map((option) => (
+                <OptionSelect
+                  key={option.id}
+                  option={option}
+                  current={options[option.id]}
+                  updateOption={setOptionValue}
+                  title={option.title ?? ""}
+                  name={`options[${option.id}]`}
+                  data-testid="product-options"
+                  disabled={!!disabled || isAdding}
+                />
+              ))}
+              <Divider />
+            </div>
+          )}
 
           <ProductPrice product={product} variant={selectedVariant} />
 
           {selectedVariant && isValidVariant && (
-            <p
-              className="text-small-regular text-ui-fg-subtle"
+            <Badge
+              variant={inStock ? "green" : "red"}
+              size="sm"
+              className="self-start"
               data-testid="product-availability"
             >
               {inStock ? "In stock" : "Out of stock"}
-            </p>
+            </Badge>
           )}
 
-          <Button
-            type="submit"
-            disabled={
-              !inStock ||
-              !selectedVariant ||
-              !!disabled ||
-              isAdding ||
-              !isValidVariant
-            }
-            variant="primary"
-            className="w-full h-10"
-            isLoading={isAdding}
-            data-testid="add-product-button"
-          >
-            {!selectedVariant
-              ? "Select variant"
-              : !inStock || !isValidVariant
-              ? "Out of stock"
-              : "Add to cart"}
-          </Button>
+          <div className="flex flex-col gap-3">
+            <span className="font-body text-[11px] font-bold uppercase tracking-[0.12em] text-slate">
+              Quantity
+            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex h-12 items-center rounded-field border border-line bg-well shadow-sink">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() =>
+                    setQuantity((current) => Math.max(1, current - 1))
+                  }
+                  disabled={quantity <= 1}
+                  className="flex size-12 items-center justify-center text-ink transition-colors hover:text-blue disabled:opacity-40"
+                >
+                  <Minus className="size-4" aria-hidden />
+                </button>
+                <span
+                  className="w-9 text-center font-body text-sm font-bold tabular-nums text-ink"
+                  aria-live="polite"
+                >
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() =>
+                    setQuantity((current) => Math.min(maxQuantity, current + 1))
+                  }
+                  disabled={quantity >= maxQuantity}
+                  className="flex size-12 items-center justify-center text-ink transition-colors hover:text-blue disabled:opacity-40"
+                >
+                  <Plus className="size-4" aria-hidden />
+                </button>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={
+                  !inStock ||
+                  !selectedVariant ||
+                  !!disabled ||
+                  isAdding ||
+                  !isValidVariant
+                }
+                variant={
+                  inStock && !!selectedVariant && isValidVariant
+                    ? "primary"
+                    : "secondary"
+                }
+                className="h-12 min-w-44 flex-1"
+                isLoading={isAdding}
+                data-testid="add-product-button"
+              >
+                {!selectedVariant
+                  ? "Select variant"
+                  : !inStock || !isValidVariant
+                  ? "Out of stock"
+                  : "Add to cart"}
+              </Button>
+            </div>
+          </div>
         </form>
-        <MobileActions
-          product={product}
-          variant={selectedVariant}
-          options={options}
-          updateOptions={setOptionValue}
-          inStock={inStock}
-          handleAddToCart={handleAddToCart}
-          isAdding={isAdding}
-          show={!inView}
-          optionsDisabled={!!disabled || isAdding}
-        />
       </div>
+
+      <MobileActions
+        product={product}
+        variant={selectedVariant}
+        options={options}
+        updateOptions={setOptionValue}
+        inStock={inStock}
+        handleAddToCart={handleAddToCart}
+        isAdding={isAdding}
+        show={!inView}
+        optionsDisabled={!!disabled || isAdding}
+      />
     </>
   )
 }
