@@ -48,6 +48,23 @@ type FetchOptions = {
   cache?: unknown
 }
 
+/**
+ * Shared in-memory cache for read-only catalogue requests. It both dedupes
+ * in-flight calls and keeps a short TTL, so revisiting /shop doesn't hit the
+ * API again for the same products. User/cart/order requests are never cached.
+ */
+type CacheRecord = { promise: Promise<unknown>; expires: number }
+const responseCache = new Map<string, CacheRecord>()
+const CACHE_TTL_MS = 60_000
+const UNCACHEABLE = ["/store/carts", "/store/orders", "/auth/"]
+
+export const clearApiCache = () => responseCache.clear()
+
+const isCacheable = (path: string, method: string, cache?: unknown) =>
+  method === "GET" &&
+  cache !== "no-store" &&
+  !UNCACHEABLE.some((prefix) => path.startsWith(prefix))
+
 const request = async <T>(path: string, options: FetchOptions = {}): Promise<T> => {
   const locale = await getLocaleHeader().catch(() => ({}))
   const localeHeader: Record<string, string> = {}
@@ -67,32 +84,57 @@ const request = async <T>(path: string, options: FetchOptions = {}): Promise<T> 
     headers["Content-Type"] = "application/json"
   }
 
-  const response = await fetch(buildUrl(path, options.query ?? options.queryParams), {
-    method: options.method ?? "GET",
-    headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    credentials: "omit",
-  })
+  const method = options.method ?? "GET"
+  const url = buildUrl(path, options.query ?? options.queryParams)
 
-  const text = await response.text()
-  let payload: unknown = null
-  if (text) {
-    try {
-      payload = JSON.parse(text)
-    } catch {
-      payload = text
+  const perform = async (): Promise<T> => {
+    const response = await fetch(url, {
+      method,
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      credentials: "omit",
+    })
+
+    const text = await response.text()
+    let payload: unknown = null
+    if (text) {
+      try {
+        payload = JSON.parse(text)
+      } catch {
+        payload = text
+      }
     }
+
+    if (!response.ok) {
+      const message =
+        typeof payload === "object" && payload !== null && "message" in payload
+          ? String((payload as { message: unknown }).message)
+          : `Request failed with status ${response.status}`
+      throw new ApiError(message, response.status, payload)
+    }
+
+    return payload as T
   }
 
-  if (!response.ok) {
-    const message =
-      typeof payload === "object" && payload !== null && "message" in payload
-        ? String((payload as { message: unknown }).message)
-        : `Request failed with status ${response.status}`
-    throw new ApiError(message, response.status, payload)
+  if (!isCacheable(path, method, options.cache)) {
+    return perform()
   }
 
-  return payload as T
+  const key = `${headers["x-medusa-access-token"] ?? "anon"}:${headers.authorization ?? ""}:${url}`
+  const cached = responseCache.get(key)
+  if (cached && cached.expires > Date.now()) {
+    return cached.promise as Promise<T>
+  }
+
+  const promise = perform().catch((error) => {
+    responseCache.delete(key)
+    throw error
+  })
+  responseCache.set(key, {
+    promise,
+    expires: Date.now() + CACHE_TTL_MS,
+  })
+  return promise as Promise<T>
 }
 
 /** Small neutral HTTP facade used by the app's data modules. */

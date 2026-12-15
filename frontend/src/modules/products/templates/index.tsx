@@ -1,12 +1,16 @@
-import React, { Suspense } from "react"
+import React, { Suspense, lazy } from "react"
 
 import VariantImageGallery from "@modules/products/components/image-gallery/variant-image-gallery"
 import ProductActions from "@modules/products/components/product-actions"
 import ProductOnboardingCta from "@modules/products/components/product-onboarding-cta"
-import ProductTabs from "@modules/products/components/product-tabs"
-import RelatedProducts from "@modules/products/components/related-products"
 import ProductInfo from "@modules/products/templates/product-info"
+import { Skeleton } from "@/components/ui"
 import SkeletonRelatedProducts from "@modules/skeletons/templates/skeleton-related-products"
+
+const ProductTabs = lazy(() => import("@modules/products/components/product-tabs"))
+const RelatedProducts = lazy(
+  () => import("@modules/products/components/related-products")
+)
 import { notFound } from "@/lib/router"
 import { HttpTypes } from "@/types/domain"
 
@@ -39,7 +43,9 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
           <ProductInfo product={product} />
           <ProductActions product={product} region={region} />
           <ProductOnboardingCta />
-          <ProductTabs product={product} />
+          <Suspense fallback={<Skeleton className="h-10 w-full" />}>
+            <ProductTabs product={product} />
+          </Suspense>
         </div>
       </div>
 

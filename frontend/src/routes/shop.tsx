@@ -1,5 +1,6 @@
-import { notFound, useParams } from "@/lib/router"
+import { useParams } from "@/lib/router"
 
+import { ProductGridSkeleton } from "@/components/storefront/product-card-skeleton"
 import ShopView from "@/components/storefront/shop-view"
 import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
@@ -14,10 +15,11 @@ type ShopData = {
   categoryProducts: Record<string, string[]>
 }
 
-async function loadShop(countryCode: string): Promise<ShopData | null> {
-  const region = await getRegion(countryCode)
-
-  if (!region) return null
+async function loadShop(countryCode: string): Promise<ShopData> {
+  const region = await getRegion(countryCode).catch(() => null)
+  if (!region) {
+    return { categories: [], products: [], categoryProducts: {} }
+  }
 
   const [categories, { response }] = await Promise.all([
     listCategories({
@@ -63,9 +65,13 @@ export default function ShopPage() {
     description: "Explore all products and categories.",
   })
 
-  if (loading || data === undefined) return <div className="content-container py-20" />
-
-  if (!data) return notFound()
+  if (loading || !data) {
+    return (
+      <div className="content-container py-12">
+        <ProductGridSkeleton count={8} />
+      </div>
+    )
+  }
 
   const { categories, products, categoryProducts } = data
 

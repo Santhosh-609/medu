@@ -1,14 +1,10 @@
-import CategoryPanel from "@/components/storefront/category-panel"
-import CollectionsStrip from "@/components/storefront/collections-strip"
 import HeroSlider, { type HeroSlide } from "@/components/storefront/hero-slider"
 import MainHero from "@/components/storefront/main-hero"
+import { ProductGridSkeleton } from "@/components/storefront/product-card-skeleton"
 import ProductRail from "@/components/storefront/product-rail"
-import TrustPills from "@/components/storefront/trust-pills"
 import { buttonVariants } from "@/components/ui"
 import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
-import { listCategories } from "@lib/data/categories"
-import { listCollections } from "@lib/data/collections"
 import { listProducts } from "@lib/data/products"
 import { productImageUrl } from "@lib/util/product-image"
 import { getRegion } from "@lib/data/regions"
@@ -39,36 +35,23 @@ const REVIEWS = [
 
 type HomeData = {
   products: HttpTypes.StoreProduct[]
-  categories: HttpTypes.StoreProductCategory[]
-  collections: HttpTypes.StoreCollection[]
 }
 
-async function loadHome(countryCode: string): Promise<HomeData | null> {
-  const region = await getRegion(countryCode)
-  if (!region) return null
+/** Static sections must render even when the API is unreachable. */
+async function loadHome(countryCode: string): Promise<HomeData> {
+  const region = await getRegion(countryCode).catch(() => null)
+  if (!region) return { products: [] }
 
-  const [
-    { response: productResult },
-    categoriesResult,
-    collectionsResult,
-  ] = await Promise.all([
-    listProducts({
-      countryCode,
-      queryParams: {
-        limit: 50,
-        fields:
-          "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.images,+metadata,+tags,*categories",
-      },
-    }),
-    listCategories({ fields: "id,name,handle,parent_category_id" }).catch(() => []),
-    listCollections({ fields: "id,handle,title" }).catch(() => ({ collections: [] })),
-  ])
+  const { response } = await listProducts({
+    countryCode,
+    queryParams: {
+      limit: 50,
+      fields:
+        "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.images,+metadata,+tags,*categories",
+    },
+  }).catch(() => ({ response: { products: [], count: 0 } }))
 
-  return {
-    products: productResult.products,
-    categories: categoriesResult,
-    collections: collectionsResult.collections,
-  }
+  return { products: response.products }
 }
 
 export default function Home() {
@@ -81,9 +64,20 @@ export default function Home() {
       "Aquarium lights, filters and planted-tank substrates — genuine products, expert guidance and reliable support.",
   })
 
-  if (loading || !data) return <div className="content-container py-20" />
+  if (loading) {
+    return (
+      <>
+        <MainHero />
+        <div className="content-container py-12">
+          <ProductGridSkeleton count={8} />
+        </div>
+      </>
+    )
+  }
 
-  const { products, categories, collections } = data
+  if (!data) return <MainHero />
+
+  const { products } = data
 
   const slides: HeroSlide[] = products
     .map((product) => ({ product, image: productImageUrl(product) }))

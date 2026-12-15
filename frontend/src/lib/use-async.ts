@@ -40,7 +40,7 @@ export function useAsyncData<T>(loader: () => Promise<T>, deps: unknown[]) {
   useEffect(() => {
     const onRevalidate = () => setVersion((value) => value + 1)
     window.addEventListener("frontend:revalidate", onRevalidate)
-    return () => window.removeEventListener("medusa:revalidate", onRevalidate)
+    return () => window.removeEventListener("frontend:revalidate", onRevalidate)
   }, [])
 
   return { ...state, reload: () => setVersion((value) => value + 1) }

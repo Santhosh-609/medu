@@ -7,6 +7,7 @@ import { isVariantInStock } from "@lib/util/inventory"
 import { HttpTypes } from "@/types/domain"
 import { Minus, Plus } from "lucide-react"
 import { Badge } from "@/components/ui"
+import { productOptionDividerClass } from "@/lib/product"
 import { Button } from "@modules/common/components/ui"
 import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
@@ -149,7 +150,7 @@ export default function ProductActions({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    handleAddToCart()
+    void handleAddToCart()
   }
 
   return (
@@ -178,20 +179,24 @@ export default function ProductActions({
           <input type="hidden" name="quantity" value={quantity} />
 
           {(product.variants?.length ?? 0) > 1 && (
-            <div className="flex flex-col gap-5">
-              {(product.options || []).map((option) => (
-                <OptionSelect
-                  key={option.id}
-                  option={option}
-                  current={options[option.id]}
-                  updateOption={setOptionValue}
-                  title={option.title ?? ""}
-                  name={`options[${option.id}]`}
-                  data-testid="product-options"
-                  disabled={!!disabled || isAdding}
-                />
-              ))}
-              <Divider />
+            <div className="flex flex-col">
+              <div className="flex flex-col gap-6">
+                {(product.options || []).map((option) => (
+                  <OptionSelect
+                    key={option.id}
+                    option={option}
+                    current={options[option.id]}
+                    updateOption={setOptionValue}
+                    title={option.title ?? ""}
+                    name={`options[${option.id}]`}
+                    data-testid="product-options"
+                    disabled={!!disabled || isAdding}
+                  />
+                ))}
+              </div>
+              <div className={productOptionDividerClass()}>
+                <Divider />
+              </div>
             </div>
           )}
 

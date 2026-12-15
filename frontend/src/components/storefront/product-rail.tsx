@@ -5,7 +5,7 @@ import { HttpTypes } from "@/types/domain"
 import { useRef } from "react"
 
 import ProductCard from "@/components/storefront/product-card"
-import { SectionHeading, ViewAllLink } from "@/components/ui"
+import { Reveal, SectionHeading, ViewAllLink } from "@/components/ui"
 
 export default function ProductRail({
   title,
@@ -75,7 +75,9 @@ export default function ProductRail({
             key={product.id}
             className="w-[72%] shrink-0 snap-start sm:w-auto"
           >
-            <ProductCard product={product} />
+            <Reveal>
+              <ProductCard product={product} />
+            </Reveal>
           </div>
         ))}
       </div>

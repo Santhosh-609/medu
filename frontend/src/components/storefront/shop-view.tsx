@@ -6,6 +6,7 @@ import { HttpTypes } from "@/types/domain"
 
 import ProductCard from "@/components/storefront/product-card"
 import SearchField from "@/components/storefront/search-field"
+import { Reveal } from "@/components/ui"
 import { Pagination } from "@modules/store/components/pagination"
 import {
   SHOP_COPY,
@@ -112,7 +113,9 @@ export default function ShopView({
         {pageProducts.length ? (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6">
             {pageProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} priority={index < 4} />
+              <Reveal key={product.id}>
+                <ProductCard product={product} priority={index < 4} />
+              </Reveal>
             ))}
           </div>
         ) : (

@@ -20,7 +20,11 @@ async function loadOrders(): Promise<OrdersData> {
 
 export default function Orders() {
   const customer = useAccountCustomer()
-  const { data, loading } = useAsyncData(() => loadOrders(), [])
+  // Don't call the authenticated orders API before a customer exists.
+  const { data, loading } = useAsyncData(
+    () => (customer ? loadOrders() : Promise.resolve({ orders: [] })),
+    [customer?.id]
+  )
 
   usePageMeta({
     title: "Orders",

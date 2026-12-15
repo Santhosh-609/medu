@@ -1,5 +1,6 @@
 import WishlistProvider from "@/context/wishlist-provider"
 import { useEffect } from "react"
+import { clearApiCache } from "@/lib/api/client"
 import { useAsyncData } from "@/lib/use-async"
 import { useParams, usePathname } from "@/lib/router"
 import { cn } from "@/lib/cn"
@@ -49,8 +50,12 @@ export default function MainLayout() {
   // Cart changes from product cards refresh the header count without
   // reloading the page's own data (which would reset an in-progress stepper).
   useEffect(() => {
-    window.addEventListener("frontend:cart-changed", reload)
-    return () => window.removeEventListener("frontend:cart-changed", reload)
+    const onCartChanged = () => {
+      clearApiCache()
+      reload()
+    }
+    window.addEventListener("frontend:cart-changed", onCartChanged)
+    return () => window.removeEventListener("frontend:cart-changed", onCartChanged)
   }, [reload])
 
   const customer = data?.customer ?? null

@@ -17,7 +17,10 @@ async function loadOverview(): Promise<OverviewData> {
 
 export default function OverviewTemplate() {
   const customer = useAccountCustomer()
-  const { data, loading } = useAsyncData(() => loadOverview(), [])
+  const { data, loading } = useAsyncData(
+    () => (customer ? loadOverview() : Promise.resolve({ orders: null })),
+    [customer?.id]
+  )
 
   usePageMeta({
     title: "Account",

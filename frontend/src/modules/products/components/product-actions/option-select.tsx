@@ -1,7 +1,11 @@
 import { HttpTypes } from "@/types/domain"
 import React from "react"
 
-import { productOptionClass } from "@/lib/product"
+import {
+  productOptionClass,
+  productOptionGroupClass,
+  productOptionLabelClass,
+} from "@/lib/product"
 
 type OptionSelectProps = {
   option: HttpTypes.StoreProductOption
@@ -26,13 +30,8 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
 
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0" disabled={disabled}>
-      <legend className="mb-3 font-body text-[11px] font-bold uppercase tracking-[0.12em] text-slate">
-        {title}
-      </legend>
-      <div
-        className="flex flex-wrap gap-2"
-        data-testid={dataTestId}
-      >
+      <legend className={productOptionLabelClass()}>{title}</legend>
+      <div className={productOptionGroupClass()} data-testid={dataTestId}>
         {filteredOptions.map((v) => {
           const id = `${name}-${v}`.replace(/[^A-Za-z0-9_-]/g, "-")
           return (
