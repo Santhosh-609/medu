@@ -60,6 +60,8 @@ jobs:
           test -n "$FRONTEND_URL"
           echo "BACKEND_URL=$BACKEND_URL" >> "$GITHUB_ENV"
           echo "FRONTEND_URL=$FRONTEND_URL" >> "$GITHUB_ENV"
+          echo "::notice::Instabox API: $BACKEND_URL"
+          echo "::notice::Instabox storefront: $FRONTEND_URL"
 
       - name: Install and build frontend
         env:
@@ -108,8 +110,8 @@ jobs:
 
       - name: Report URLs
         run: |
-          echo "Storefront: ${{ env.FRONTEND_URL }}"
-          echo "API: ${{ env.BACKEND_URL }}"
+          echo "::notice::Instabox storefront: $FRONTEND_URL"
+          echo "::notice::Instabox API: $BACKEND_URL"
 
   keepalive:
     name: Keep Instabox awake
