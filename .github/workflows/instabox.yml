@@ -95,6 +95,8 @@ jobs:
           JWT_SECRET=${{ secrets.JWT_SECRET || 'instabox-jwt-secret' }}
           COOKIE_SECRET=${{ secrets.COOKIE_SECRET || 'instabox-cookie-secret' }}
           VITE_STORE_API_KEY=$STORE_KEY
+          FILE_BACKEND_URL=$BACKEND_URL/static
+          FILE_PROVIDER=local
           VITE_API_URL=$BACKEND_URL
           VITE_BASE_URL=$FRONTEND_URL
           STORE_CORS=$FRONTEND_URL

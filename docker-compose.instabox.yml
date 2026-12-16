@@ -43,6 +43,7 @@ services:
       PORT: 8001
       MEDUSA_DISABLE_SECURE_COOKIES: "true"
       FILE_PROVIDER: local
+      FILE_BACKEND_URL: ${FILE_BACKEND_URL:-http://localhost:8001/static}
     ports:
       - "8001:8001"
     volumes:
