@@ -3,6 +3,8 @@ db
 **/node_modules
 **/.medusa
 **/dist
+!frontend/dist
+!frontend/dist/**
 **/.next
 **/coverage
 **/.env
