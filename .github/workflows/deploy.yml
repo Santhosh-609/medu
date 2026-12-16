@@ -55,7 +55,7 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         env:
-          VITE_API_URL: https://scaper-choice-api.onrender.com
+          VITE_API_URL: https://scaper-choice-api-production.up.railway.app
           VITE_BASE_URL: https://scaper-choice.pages.dev
           VITE_STORE_API_KEY: ${{ secrets.VITE_STORE_API_KEY }}
         run: bun run build
