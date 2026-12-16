@@ -36,6 +36,16 @@ else
   echo "Database already has data; skipping restore."
 fi
 
+if [ ! -f frontend/dist/index.html ]; then
+  echo "Building frontend inside Instabox..."
+  set -a
+  . ./.env
+  set +a
+  command -v bun >/dev/null 2>&1 || { echo "::error::bun is not available in the machine"; exit 1; }
+  bun install --frozen-lockfile
+  (cd frontend && bun run build)
+fi
+
 echo "Building and starting the API and storefront..."
 if ! $COMPOSE up -d --build api web > /tmp/instabox-compose-up.log 2>&1; then
   echo "::error::Compose build failed: $(tail -n 30 /tmp/instabox-compose-up.log | tr '\n' ' ')"
