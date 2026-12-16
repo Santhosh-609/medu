@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+trap 'rc=$?; echo "::error::Instabox setup failed at line $LINENO: $BASH_COMMAND (exit $rc)"; exit $rc' ERR
+
 APP_DIR=/data/home/scaper-choice
 SUDO=""
 if ! docker info >/dev/null 2>&1; then
