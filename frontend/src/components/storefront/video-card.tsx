@@ -32,6 +32,8 @@ export function VideoCard({
             className="absolute inset-0 h-full w-full rounded-media"
             src={video.embedUrl}
             title={video.title}
+            width="100%"
+            height="100%"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />

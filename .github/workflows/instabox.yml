@@ -1,0 +1,147 @@
+name: Deploy to Instabox
+
+on:
+  push:
+    branches: [sandev]
+  workflow_dispatch:
+  schedule:
+    - cron: "*/25 * * * *"
+
+jobs:
+  deploy:
+    name: Build and deploy to Instabox
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: instabox-deploy-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install Instabox CLI and resolve machine
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${INSTABOX_API_KEY:-}" ]; then
+            echo "INSTABOX_API_KEY secret is missing" >&2
+            exit 1
+          fi
+          npm install -g instabox
+          MACHINE=$(instabox ls --json | node -e '
+            let s = ""
+            process.stdin.on("data", d => (s += d))
+            process.stdin.on("end", () => {
+              const j = JSON.parse(s)
+              const list = Array.isArray(j) ? j : j.machines || []
+              const m = list[0]
+              if (!m) process.exit(1)
+              console.log(m.id || m.name)
+            })
+          ')
+          echo "MACHINE=$MACHINE" >> "$GITHUB_ENV"
+
+      - name: Publish ports and resolve URLs
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        run: |
+          set -euo pipefail
+          BACKEND_URL=$(instabox port publish "$MACHINE" 8001 | grep -oE 'https://[^[:space:]]+' | head -n 1)
+          FRONTEND_URL=$(instabox port publish "$MACHINE" 8000 | grep -oE 'https://[^[:space:]]+' | head -n 1)
+          test -n "$BACKEND_URL"
+          test -n "$FRONTEND_URL"
+          echo "BACKEND_URL=$BACKEND_URL" >> "$GITHUB_ENV"
+          echo "FRONTEND_URL=$FRONTEND_URL" >> "$GITHUB_ENV"
+
+      - name: Install and build frontend
+        env:
+          VITE_API_URL: ${{ env.BACKEND_URL }}
+          VITE_BASE_URL: ${{ env.FRONTEND_URL }}
+          VITE_STORE_API_KEY: ${{ secrets.VITE_STORE_API_KEY }}
+        run: |
+          bun install --frozen-lockfile
+          cd frontend && bun run build
+
+      - name: Upload project to Instabox
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        run: |
+          set -euo pipefail
+          cat > /tmp/instabox.env <<EOF
+          POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD || 'postgres' }}
+          JWT_SECRET=${{ secrets.JWT_SECRET || 'instabox-jwt-secret' }}
+          COOKIE_SECRET=${{ secrets.COOKIE_SECRET || 'instabox-cookie-secret' }}
+          VITE_STORE_API_KEY=${{ secrets.VITE_STORE_API_KEY }}
+          VITE_API_URL=$BACKEND_URL
+          VITE_BASE_URL=$FRONTEND_URL
+          STORE_CORS=$FRONTEND_URL
+          ADMIN_CORS=$FRONTEND_URL,$BACKEND_URL
+          AUTH_CORS=$FRONTEND_URL,$BACKEND_URL
+          ADMIN_EMAIL=${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
+          EOF
+          tar --exclude=.git --exclude=node_modules --exclude=.medusa \
+              --exclude=backend/uploads -czf /tmp/app.tgz .
+          instabox cp /tmp/app.tgz "$MACHINE":/data/home/app.tgz
+          instabox cp /tmp/instabox.env "$MACHINE":/data/home/scaper-choice.env
+          instabox exec "$MACHINE" -- bash -lc '
+            mkdir -p /data/home/scaper-choice
+            tar -xzf /data/home/app.tgz -C /data/home/scaper-choice
+            cp /data/home/scaper-choice.env /data/home/scaper-choice/.env
+            cd /data/home/scaper-choice
+            bash scripts/instabox/setup.sh
+          '
+
+      - name: Report URLs
+        run: |
+          echo "Storefront: ${{ env.FRONTEND_URL }}"
+          echo "API: ${{ env.BACKEND_URL }}"
+
+  keepalive:
+    name: Keep Instabox awake
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: instabox-keepalive
+      cancel-in-progress: false
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install CLI and hit the published storefront
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+        run: |
+          set -uo pipefail
+          if [ -z "${INSTABOX_API_KEY:-}" ]; then
+            echo "INSTABOX_API_KEY secret is missing" >&2
+            exit 1
+          fi
+          npm install -g instabox
+          MACHINE=$(instabox ls --json | node -e '
+            let s = ""
+            process.stdin.on("data", d => (s += d))
+            process.stdin.on("end", () => {
+              const j = JSON.parse(s)
+              const list = Array.isArray(j) ? j : j.machines || []
+              const m = list[0]
+              if (!m) process.exit(1)
+              console.log(m.id || m.name)
+            })
+          ')
+          URL=$(instabox port publish "$MACHINE" 8000 | grep -oE 'https://[^[:space:]]+' | head -n 1)
+          if [ -z "$URL" ]; then
+            echo "No published storefront URL yet" >&2
+            exit 1
+          fi
+          curl -sS --max-time 60 -o /dev/null -w "keepalive status %{http_code}\n" "$URL/" || \
+            echo "Machine may be in max-run cooldown; next tick will retry"

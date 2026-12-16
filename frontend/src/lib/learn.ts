@@ -65,7 +65,7 @@ export const LEARN_VIDEOS: LearnVideo[] = VIDEO_SOURCES.map(
     published,
     description: `${title} — watch the full video on our YouTube channel.`,
     thumbnail: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
-    embedUrl: `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`,
+    embedUrl: `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1`,
     watchUrl: `https://www.youtube.com/watch?v=${id}`,
   })
 )
@@ -75,6 +75,11 @@ export function learnExploreClass() {
     buttonVariants({ variant: "outline", size: "sm", shape: "pill" }),
     "shrink-0 px-5"
   )
+}
+
+/** One card on phones, two on tablets, three on desktop. */
+export function learnGridClass() {
+  return cn("grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3")
 }
 
 export function videoPlayClass() {
@@ -92,7 +97,7 @@ export function videoPlayBadgeClass() {
 
 export function videoFrameClass() {
   return cn(
-    "relative aspect-video w-full overflow-hidden rounded-media border border-line bg-well"
+    "video-embed relative aspect-video w-full overflow-hidden rounded-media border border-line bg-well"
   )
 }
 

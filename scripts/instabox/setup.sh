@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR=/data/home/scaper-choice
+SUDO=""
+if ! docker info >/dev/null 2>&1; then
+  SUDO="sudo"
+fi
+COMPOSE="$SUDO docker compose -f docker-compose.instabox.yml"
+
+cd "$APP_DIR"
+
+echo "Starting postgres and redis..."
+$COMPOSE up -d postgres redis
+
+until $COMPOSE exec -T postgres pg_isready -U postgres -d scaper_choice >/dev/null 2>&1; do
+  sleep 2
+done
+
+TABLES=$($COMPOSE exec -T postgres psql -U postgres -d scaper_choice -tAc \
+  "select count(*) from information_schema.tables where table_schema='public'" | tr -d '[:space:]')
+
+if [ "${TABLES:-0}" -lt 10 ]; then
+  echo "Restoring the sanitized database snapshot..."
+  $COMPOSE exec -T postgres psql -U postgres -d scaper_choice -f /app/db/seed.sql >/dev/null
+else
+  echo "Database already has data; skipping restore."
+fi
+
+echo "Building and starting the API and storefront..."
+$COMPOSE up -d --build api web
+
+echo "Waiting for the API..."
+for _ in $(seq 1 60); do
+  if curl -fsS http://127.0.0.1:8001/health >/dev/null 2>&1; then
+    break
+  fi
+  sleep 3
+done
+
+if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+  echo "Ensuring admin user exists..."
+  $COMPOSE exec -T api sh -c \
+    'cd /app/backend && node ./node_modules/.bin/medusa user -e "$ADMIN_EMAIL" -p "$ADMIN_PASSWORD" || true'
+fi
+
+echo "Instabox setup complete."

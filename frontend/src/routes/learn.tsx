@@ -10,6 +10,7 @@ import {
   LEARN_VIDEOS,
   YOUTUBE_CHANNEL_URL,
   learnExploreClass,
+  learnGridClass,
 } from "@/lib/learn"
 
 async function loadVideos() {
@@ -48,13 +49,13 @@ export default function LearnPage() {
 
       <section className="mt-10" aria-label={LEARN_COPY.title}>
         {loading || !data ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3" role="status" aria-label={LEARN_COPY.loading}>
+          <div className={learnGridClass()} role="status" aria-label={LEARN_COPY.loading}>
             {Array.from({ length: 3 }, (_, index) => (
               <VideoCardSkeleton key={index} />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className={learnGridClass()}>
             {data.videos.map((video) => (
               <Reveal key={video.id}>
                 <VideoCard
