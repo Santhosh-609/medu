@@ -96,6 +96,10 @@
   --gallery-preview-height: calc(var(--gallery-thumb-size) * 5 + var(--gallery-gap) * 4);
   --gallery-mobile-preview-height: 330px;
   --gallery-sm-preview-height: 462px;
+
+  /* Gallery strip rows: wide on desktop, shorter on phones. */
+  --gallery-row-height: 300px;
+  --gallery-row-height-mobile: 200px;
 }
 
 html {
@@ -167,6 +171,31 @@ body {
   .gallery-track {
     @apply flex h-full w-full transition-transform duration-300 ease-out motion-reduce:transition-none;
     will-change: transform;
+  }
+
+  /* Mild horizontal fade hints that the gallery strip scrolls on phones. */
+  .gallery-strip-fade {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 18px,
+      #000 calc(100% - 18px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 18px,
+      #000 calc(100% - 18px),
+      transparent 100%
+    );
+  }
+
+  @media (min-width: 768px) {
+    .gallery-strip-fade {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
   }
 
   input:focus~label,

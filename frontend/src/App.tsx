@@ -16,6 +16,8 @@ const Categories = lazy(() => import("./routes/categories"))
 const Collections = lazy(() => import("./routes/collections"))
 const Wishlist = lazy(() => import("./routes/wishlist"))
 const Cart = lazy(() => import("./routes/cart"))
+const Learn = lazy(() => import("./routes/learn"))
+const Gallery = lazy(() => import("./routes/gallery"))
 const Checkout = lazy(() => import("./routes/checkout"))
 const OrderConfirmed = lazy(() => import("./routes/order-confirmed"))
 const OrderTransfer = lazy(() => import("./routes/order-transfer"))
@@ -62,6 +64,8 @@ export default function App() {
               <Route path="search" element={<Search />} />
               <Route path="wishlist" element={<Wishlist />} />
               <Route path="cart" element={<Cart />} />
+              <Route path="learn" element={<Learn />} />
+              <Route path="gallery" element={<Gallery />} />
               <Route path="about" element={<About />} />
               <Route path="contact" element={<Contact />} />
               <Route path="privacy" element={<Privacy />} />
