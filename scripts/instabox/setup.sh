@@ -21,10 +21,17 @@ done
 
 TABLES=$($COMPOSE exec -T postgres psql -U postgres -d scaper_choice -tAc \
   "select count(*) from information_schema.tables where table_schema='public'" | tr -d '[:space:]')
+STORES=$($COMPOSE exec -T postgres psql -U postgres -d scaper_choice -tAc \
+  "select count(*) from public.store" 2>/dev/null | tr -d '[:space:]' || echo 0)
 
-if [ "${TABLES:-0}" -lt 10 ]; then
+if [ "${STORES:-0}" -lt 1 ]; then
+  if [ "${TABLES:-0}" -gt 0 ]; then
+    echo "Resetting partial database schema..."
+    $COMPOSE exec -T postgres psql -U postgres -d scaper_choice -c \
+      "drop schema public cascade; create schema public;" >/dev/null
+  fi
   echo "Restoring the sanitized database snapshot..."
-  $COMPOSE exec -T postgres psql -U postgres -d scaper_choice -f /app/db/seed.sql >/dev/null
+  $COMPOSE exec -T postgres psql -U postgres -d scaper_choice < db/seed.sql >/dev/null
 else
   echo "Database already has data; skipping restore."
 fi
