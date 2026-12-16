@@ -17,8 +17,8 @@ set -a
 set +a
 
 echo "Preparing persistent upload directory..."
-mkdir -p backend/uploads
-chmod 777 backend/uploads
+sudo mkdir -p backend/uploads
+sudo chmod 777 backend/uploads
 
 echo "Starting postgres and redis..."
 $COMPOSE up -d postgres redis
