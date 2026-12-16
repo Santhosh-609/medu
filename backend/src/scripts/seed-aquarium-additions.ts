@@ -274,12 +274,17 @@ export default async function seedAquariumAdditions({ container }: ExecArgs) {
   })
   let configuration = optionRows.find((option) => option.title === 'Configuration')
   if (!configuration) {
-    const { result } = await createProductOptionsWorkflow(container).run({
+    await createProductOptionsWorkflow(container).run({
       input: {
         product_options: [{ title: 'Configuration', values: ['Standard'] }],
       },
     })
-    configuration = result[0]
+    const { data: refreshed } = await query.graph({
+      entity: 'product_option',
+      fields: ['id', 'title'],
+      filters: { is_exclusive: false },
+    })
+    configuration = refreshed.find((option) => option.title === 'Configuration')
   }
 
   const { data: existingProducts } = await query.graph({
