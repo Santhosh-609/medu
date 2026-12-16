@@ -60,6 +60,14 @@ for _ in $(seq 1 60); do
   sleep 3
 done
 
+echo "Seeding aquarium additions..."
+if ! $COMPOSE exec -T api sh -c \
+  'cd /app/backend && node ./node_modules/.bin/medusa exec ./src/scripts/seed-aquarium-additions.ts' \
+  > /tmp/instabox-seed-additions.log 2>&1; then
+  echo "::error::Aquarium additions seed failed: $(tail -n 30 /tmp/instabox-seed-additions.log | tr '\n' ' ')"
+  exit 1
+fi
+
 if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
   echo "Ensuring admin user exists..."
   $COMPOSE exec -T api sh -c \
