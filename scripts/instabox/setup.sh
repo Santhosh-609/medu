@@ -12,6 +12,10 @@ COMPOSE="$SUDO docker compose -f docker-compose.instabox.yml"
 
 cd "$APP_DIR"
 
+set -a
+. ./.env
+set +a
+
 echo "Starting postgres and redis..."
 $COMPOSE up -d postgres redis
 
@@ -76,8 +80,27 @@ fi
 
 if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
   echo "Ensuring admin user exists..."
-  $COMPOSE exec -T api sh -c \
-    'cd /app/backend && node ./node_modules/.bin/medusa user -e "$ADMIN_EMAIL" -p "$ADMIN_PASSWORD" || true'
+  STATUS=$($COMPOSE exec -T -e ADMIN_EMAIL -e ADMIN_PASSWORD api node -e '
+    fetch("http://127.0.0.1:8001/auth/user/emailpass", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD })
+    }).then(r => process.stdout.write(String(r.status))).catch(() => process.stdout.write("0"))
+  ' | tr -d '[:space:]')
+
+  if [ "${STATUS:-0}" = "200" ]; then
+    echo "::notice::Admin user already exists"
+  else
+    if ! $COMPOSE exec -T -e ADMIN_EMAIL -e ADMIN_PASSWORD api sh -c \
+      'cd /app/backend && node ./node_modules/.bin/medusa user -e "$ADMIN_EMAIL" -p "$ADMIN_PASSWORD"' \
+      > /tmp/instabox-admin.log 2>&1; then
+      echo "::error::Admin creation failed: $(tail -n 20 /tmp/instabox-admin.log | tr '\n' ' ')"
+      exit 1
+    fi
+    echo "::notice::Admin user created"
+  fi
+else
+  echo "::warning::ADMIN_EMAIL/ADMIN_PASSWORD not set; admin not created"
 fi
 
 echo "Instabox setup complete."
