@@ -69,6 +69,11 @@ jobs:
           VITE_BASE_URL: ${{ env.FRONTEND_URL }}
           VITE_STORE_API_KEY: ${{ secrets.VITE_STORE_API_KEY }}
         run: |
+          set -euo pipefail
+          if [ -z "${VITE_STORE_API_KEY:-}" ]; then
+            echo "::error::VITE_STORE_API_KEY secret is missing; storefront API calls will fail"
+            exit 1
+          fi
           bun install --frozen-lockfile
           cd frontend && bun run build
 
