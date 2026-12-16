@@ -37,7 +37,10 @@ else
 fi
 
 echo "Building and starting the API and storefront..."
-$COMPOSE up -d --build api web
+if ! $COMPOSE up -d --build api web > /tmp/instabox-compose-up.log 2>&1; then
+  echo "::error::Compose build failed: $(tail -n 30 /tmp/instabox-compose-up.log | tr '\n' ' ')"
+  exit 1
+fi
 
 echo "Waiting for the API..."
 for _ in $(seq 1 60); do
