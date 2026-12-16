@@ -61,9 +61,13 @@ for _ in $(seq 1 60); do
 done
 
 echo "Seeding aquarium additions..."
-cat backend/src/scripts/seed-aquarium-additions.ts | $COMPOSE exec -T api sh -c \
-  'mkdir -p /app/backend/src/scripts && cat > /app/backend/src/scripts/seed-aquarium-additions.ts'
-if ! $COMPOSE exec -T api sh -c \
+if ! (cat backend/src/scripts/seed-aquarium-additions.ts | $COMPOSE exec -u root -T api sh -c \
+  'mkdir -p /app/backend/src/scripts && cat > /app/backend/src/scripts/seed-aquarium-additions.ts') \
+  > /tmp/instabox-seed-copy.log 2>&1; then
+  echo "::error::Seed script copy failed: $(tail -n 20 /tmp/instabox-seed-copy.log | tr '\n' ' ')"
+  exit 1
+fi
+if ! $COMPOSE exec -u root -T api sh -c \
   'cd /app/backend && node ./node_modules/.bin/medusa exec ./src/scripts/seed-aquarium-additions.ts' \
   > /tmp/instabox-seed-additions.log 2>&1; then
   echo "::error::Aquarium additions seed failed: $(tail -n 30 /tmp/instabox-seed-additions.log | tr '\n' ' ')"
