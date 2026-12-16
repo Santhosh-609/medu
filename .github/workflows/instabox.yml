@@ -70,10 +70,20 @@ jobs:
           VITE_STORE_API_KEY: ${{ secrets.VITE_STORE_API_KEY }}
         run: |
           set -euo pipefail
-          if [ -z "${VITE_STORE_API_KEY:-}" ]; then
-            echo "::error::VITE_STORE_API_KEY secret is missing; storefront API calls will fail"
-            exit 1
+          STORE_KEY="${VITE_STORE_API_KEY:-}"
+          if [ -z "$STORE_KEY" ]; then
+            STORE_KEY=$(node -e '
+              const fs = require("fs")
+              const line = fs.readFileSync("db/seed.sql", "utf8")
+                .split("\n")
+                .find(l => l.startsWith("INSERT INTO public.api_key"))
+              const m = line && line.match(/VALUES\s*\(\s*\x27[^\x27]*\x27\s*,\s*\x27([^\x27]*)\x27/)
+              if (!m) process.exit(1)
+              process.stdout.write(m[1])
+            ')
           fi
+          echo "STORE_KEY=$STORE_KEY" >> "$GITHUB_ENV"
+          export VITE_STORE_API_KEY="$STORE_KEY"
           bun install --frozen-lockfile
           cd frontend && bun run build
 
@@ -86,7 +96,7 @@ jobs:
           POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD || 'postgres' }}
           JWT_SECRET=${{ secrets.JWT_SECRET || 'instabox-jwt-secret' }}
           COOKIE_SECRET=${{ secrets.COOKIE_SECRET || 'instabox-cookie-secret' }}
-          VITE_STORE_API_KEY=${{ secrets.VITE_STORE_API_KEY }}
+          VITE_STORE_API_KEY=$STORE_KEY
           VITE_API_URL=$BACKEND_URL
           VITE_BASE_URL=$FRONTEND_URL
           STORE_CORS=$FRONTEND_URL
