@@ -96,6 +96,7 @@ export default function FooterWordmark({ text = STORE_NAME, className }: FooterW
           left: box.left - wrapBox.left + inset,
           right: box.right - wrapBox.left - inset,
           top: baseline - wrapBox.top - ascent,
+          glyph: letterEl.dataset.glyph ?? "",
         })
       })
       return letters.length > 0 ? { letters, fontSize: size } : null

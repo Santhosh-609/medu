@@ -71,6 +71,80 @@ describe("buildDirectionalPath", () => {
     expect(backwardPause.x0).toBe(12)
   })
 
+  it("idles at the midpoint stop glyph in both directions", () => {
+    expect(FOOTER_WORDMARK.midpointStops).toEqual([
+      { glyph: "C", seconds: 5 },
+      { glyph: "i", seconds: 5 },
+    ])
+
+    const word: LetterTop[] = [
+      { left: 0, right: 40, top: 30, glyph: "o" },
+      { left: 50, right: 90, top: 10, glyph: "i" },
+      { left: 100, right: 150, top: 20, glyph: "c" },
+    ]
+
+    const forward = buildDirectionalPath(word, 1, 100)
+    const forwardKinds = forward.map((s) =>
+      s.midpoint ? "midpoint" : s.pause ? "pause" : s.glide ? "glide" : "walk",
+    )
+    expect(forwardKinds).toEqual(["walk", "glide", "walk", "midpoint", "glide", "walk", "pause"])
+    const forwardStop = forward.find((s) => s.midpoint)
+    // Idles over the centre of the i (span 50..90), for the configured time.
+    expect(forwardStop).toMatchObject({ x0: 70, x1: 70, y0: 10, y1: 10, duration: 5 })
+
+    const backward = buildDirectionalPath(word, -1, 100)
+    const backwardStop = backward.find((s) => s.midpoint)
+    expect(backwardStop).toMatchObject({ x0: 70, x1: 70, duration: 5 })
+    // The end-of-word pause is still the long one.
+    expect(backward[backward.length - 1].duration).toBe(10)
+
+    // The full loop stays continuous across the extra stops.
+    const loop = buildWordmarkPath(word, 100)
+    expect(loop.filter((s) => s.midpoint)).toHaveLength(2)
+    for (let i = 1; i < loop.length; i++) {
+      expect(loop[i].x0).toBe(loop[i - 1].x1)
+      expect(loop[i].y0).toBe(loop[i - 1].y1)
+    }
+  })
+
+  it("also idles on the capital C, in the direction of travel", () => {
+    const word: LetterTop[] = [
+      { left: 0, right: 40, top: 30, glyph: "C" },
+      { left: 50, right: 90, top: 10, glyph: "o" },
+      { left: 100, right: 150, top: 20, glyph: "i" },
+    ]
+
+    const forward = buildDirectionalPath(word, 1, 100)
+    const forwardStops = forward.filter((s) => s.midpoint)
+    expect(forwardStops).toHaveLength(2)
+    expect(forwardStops.every((s) => s.duration === 5)).toBe(true)
+    // C is the first glyph: its walk starts end-inset (0 + 40 * 0.3 = 12)
+    // and ends at the centre of the remaining span ((12 + 40) / 2 = 26).
+    expect(forwardStops[0]).toMatchObject({ x0: 26, x1: 26 })
+
+    const backward = buildDirectionalPath(word, -1, 100)
+    const backwardStops = backward.filter((s) => s.midpoint)
+    expect(backwardStops).toHaveLength(2)
+    expect(backwardStops.every((s) => s.duration === 5)).toBe(true)
+
+    // Full loop: two midpoint stops per direction, still continuous.
+    const loop = buildWordmarkPath(word, 100)
+    expect(loop.filter((s) => s.midpoint)).toHaveLength(4)
+    for (let i = 1; i < loop.length; i++) {
+      expect(loop[i].x0).toBe(loop[i - 1].x1)
+      expect(loop[i].y0).toBe(loop[i - 1].y1)
+    }
+  })
+
+  it("does not stop on a lowercase c when only capital C is listed", () => {
+    const word: LetterTop[] = [
+      { left: 0, right: 40, top: 30, glyph: "o" },
+      { left: 50, right: 90, top: 20, glyph: "c" },
+      { left: 100, right: 150, top: 20, glyph: "e" },
+    ]
+    expect(buildWordmarkPath(word, 100).some((s) => s.midpoint)).toBe(false)
+  })
+
   it("never lets a narrow glyph walk faster than the minimum duration", () => {
     const narrow: LetterTop[] = [{ left: 0, right: 2, top: 0 }]
     const [walk] = buildDirectionalPath(narrow, 1, 400)

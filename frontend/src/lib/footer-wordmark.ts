@@ -42,6 +42,16 @@ export const FOOTER_WORDMARK = {
   speedEmPerSecond: 0.45,
   /** Seconds spent standing still (shrimp idle) at each end of the word. */
   pauseSeconds: 10,
+  /**
+   * Mid-word rest stops: whenever the walk reaches a listed glyph, the
+   * shrimp idles on top of it for `seconds` before continuing — in both
+   * directions. Matching is exact (case-sensitive), so the capital
+   * "C" of "Choice" does not also stop on the lowercase "c" in "Scaper".
+   */
+  midpointStops: [
+    { glyph: "C", seconds: 5 },
+    { glyph: "i", seconds: 5 },
+  ],
   /** Extra seconds added to every glide between neighbouring letters. */
   glideSeconds: 0.2,
   /** Shortest allowed single-letter walk, in seconds (keeps narrow glyphs calm). */
@@ -79,6 +89,8 @@ export type LetterTop = {
   left: number
   right: number
   top: number
+  /** The character this span was measured for (drives the midpoint stop). */
+  glyph?: string
 }
 
 /** One leg of the journey: a walk, a glide to the next glyph, or a pause. */
@@ -91,6 +103,8 @@ export type ShrimpSegment = {
   duration: number
   glide: boolean
   pause?: boolean
+  /** True for the mid-word rest stop (a pause away from the word ends). */
+  midpoint?: boolean
 }
 
 /** Smoothstep easing used for glides between glyph tops. */
@@ -119,6 +133,16 @@ export function buildDirectionalPath(
     const span = Math.abs(x1 - x0)
     if (index === 0) x0 += dir * span * FOOTER_WORDMARK.endInsetRatio
     if (index === ordered.length - 1) x1 -= dir * span * FOOTER_WORDMARK.endInsetRatio
+    // At a midpoint-stop glyph the walk ends over the glyph's centre,
+    // where the shrimp idles before gliding on to the next letter.
+    const midpointStop = FOOTER_WORDMARK.midpointStops.find((stop) => letter.glyph === stop.glyph)
+    if (midpointStop) {
+      const centre = (x0 + x1) / 2
+      x1 = centre
+      // At a word end the opposite direction also ends (idling) at the
+      // centre, so the return walk must resume from there to stay joined.
+      if (index === 0) x0 = centre
+    }
     segments.push({
       dir,
       x0,
@@ -128,6 +152,19 @@ export function buildDirectionalPath(
       duration: Math.max(FOOTER_WORDMARK.minWalkSeconds, Math.abs(x1 - x0) / speed),
       glide: false,
     })
+    if (midpointStop) {
+      segments.push({
+        dir,
+        x0: x1,
+        y0: letter.top,
+        x1,
+        y1: letter.top,
+        duration: midpointStop.seconds,
+        glide: false,
+        pause: true,
+        midpoint: true,
+      })
+    }
 
     const next = ordered[index + 1]
     if (next) {
