@@ -80,6 +80,21 @@
   --vl-amber: 194 112 12;
   --vl-danger: 214 70 70;
 
+  /* Footer wordmark gradient + wandering shrimp (see footer-wordmark). */
+  --vl-wordmark-hi: 45 111 224;
+  --vl-wordmark-mid: 14 58 134;
+  --vl-shrimp-hi: 255 74 56;
+  --vl-shrimp: 232 24 15;
+  --vl-shrimp-deep: 168 10 8;
+  --vl-shrimp-leg: 216 20 16;
+  --vl-shrimp-stripe: 255 210 200;
+  --vl-shrimp-eye-ring: 216 239 208;
+  --vl-shrimp-step-duration: 0.28s;
+  --vl-shrimp-antenna-duration: 0.9s;
+  --vl-shrimp-pleo-duration: 0.35s;
+  /* Idle clip feet rest lower than move clip feet; lift it by the gap. */
+  --vl-shrimp-idle-lift: 7%;
+
   --vl-float: 0 0 0 1px rgba(20, 20, 20, 0.06), 0 1px 2px rgba(20, 20, 20, 0.05),
     0 18px 36px -22px rgba(20, 20, 20, 0.38);
   --vl-float-hover: 0 0 0 1px rgba(20, 20, 20, 0.07), 0 2px 4px rgba(20, 20, 20, 0.06),
@@ -373,9 +388,15 @@ body {
 }
 
 /* Giant gradient wordmark in the footer. The vw-based size tracks the
-   viewport so "Scaper Choice" always fills the same share of the screen
-   without clipping on small phones or huge monitors. */
+   viewport so the store name always fills the same share of the screen
+   without clipping on small phones or huge monitors. The top padding is
+   the headroom the wandering shrimp needs to walk the letter tops. */
+.footer-wordmark-wrap {
+  position: relative;
+}
+
 .footer-wordmark {
+  position: relative;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(48px, 16vw, 260px);
@@ -384,14 +405,129 @@ body {
   color: transparent;
   background-clip: text;
   -webkit-background-clip: text;
-  background-image: linear-gradient(180deg, rgba(45, 111, 224, 0.95), rgba(14, 58, 134, 0.8), rgba(0, 0, 0, 0) 92%);
+  background-image: linear-gradient(180deg, rgb(var(--vl-wordmark-hi) / 0.95), rgb(var(--vl-wordmark-mid) / 0.8), transparent 92%);
   white-space: nowrap;
   text-align: center;
-  padding-top: clamp(12px, 2vw, 28px);
+  padding-top: 0.38em;
   margin-bottom: -0.13em;
   -webkit-font-smoothing: antialiased;
   text-rendering: geometricPrecision;
 }
+
+/* Per-glyph spans so the shrimp path can be measured letter by letter.
+   The zero-height marker sits on the baseline for that measurement. */
+.footer-wordmark-letter {
+  display: inline-block;
+}
+
+.footer-wordmark-base {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+/* Shrimp wandering over the wordmark tops. Position and width are set
+   from JS (see footer-wordmark.tsx); everything visual lives here and
+   in the --vl-shrimp-* tokens above. */
+.footer-shrimp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.footer-shrimp svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Real WebM shrimp clips layered over the same box as the SVG fallback.
+   They stay hidden (and unloaded) until alpha support is probed, then
+   crossfade on walking-state changes. */
+.footer-shrimp-video {
+  position: relative;
+  width: 100%;
+}
+
+.shrimp-video-pending {
+  display: none;
+}
+
+.footer-shrimp-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.18s ease-in-out;
+  pointer-events: none;
+}
+
+.footer-shrimp[data-state="walking"] .footer-shrimp-video[data-ready="true"] .shrimp-video-move {
+  opacity: 1;
+}
+
+.footer-shrimp[data-state="paused"] .footer-shrimp-video[data-ready="true"] .shrimp-video-idle {
+  opacity: 1;
+  transform: translateY(calc(var(--vl-shrimp-idle-lift) * -1));
+}
+
+.shrimp-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.shrimp-ant,
+.shrimp-pleo {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+}
+
+.footer-shrimp[data-state="walking"] .shrimp-leg {
+  animation: shrimp-step var(--vl-shrimp-step-duration) infinite alternate ease-in-out;
+}
+
+.footer-shrimp[data-state="walking"] .shrimp-leg:nth-child(even) {
+  animation-delay: calc(var(--vl-shrimp-step-duration) / -2);
+}
+
+.footer-shrimp[data-state="walking"] .shrimp-ant {
+  animation: shrimp-wave var(--vl-shrimp-antenna-duration) infinite alternate ease-in-out;
+}
+
+.footer-shrimp[data-state="walking"] .shrimp-pleo {
+  animation: shrimp-wave var(--vl-shrimp-pleo-duration) infinite alternate ease-in-out;
+}
+
+@keyframes shrimp-step {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(22deg); }
+}
+
+@keyframes shrimp-wave {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(3deg); }
+}
+
+.shrimp-stop-hi { stop-color: rgb(var(--vl-shrimp-hi)); }
+.shrimp-stop-mid { stop-color: rgb(var(--vl-shrimp)); }
+.shrimp-stop-deep { stop-color: rgb(var(--vl-shrimp-deep)); }
+.shrimp-leg-line { stroke: rgb(var(--vl-shrimp-leg)); }
+.shrimp-leg-tip { stroke: rgb(var(--vl-card)); }
+.shrimp-swimmerets { stroke: rgb(var(--vl-shrimp-leg)); }
+.shrimp-antennae { stroke: rgb(var(--vl-card) / 0.85); }
+.shrimp-tail { fill: rgb(var(--vl-shrimp)); }
+.shrimp-stripes { stroke: rgb(var(--vl-shrimp-stripe) / 0.8); }
+.shrimp-stripes-strong { stroke: rgb(var(--vl-shrimp-stripe) / 0.9); }
+.shrimp-rostrum { fill: rgb(var(--vl-shrimp)); }
+.shrimp-eye-ring { fill: rgb(var(--vl-shrimp-eye-ring)); }
+.shrimp-pupil { fill: rgb(var(--vl-ink)); }
 
 /* Bridge the untouched Medusa modules (cart, checkout, account) onto the
    Scaper Choice palette without editing those modules. */
@@ -431,5 +567,10 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* The wandering shrimp never runs for reduced-motion visitors. */
+  .footer-shrimp {
+    display: none;
   }
 }

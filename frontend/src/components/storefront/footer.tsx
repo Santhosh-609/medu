@@ -1,7 +1,9 @@
 import { InstagramIcon, YoutubeIcon } from "@/components/icons"
 
+import FooterWordmark from "@/components/storefront/footer-wordmark"
 import NewsletterForm from "@/components/storefront/newsletter-form"
 import { useAsyncData } from "@/lib/use-async"
+import { STORE_NAME } from "@/lib/util/site"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { listCategories } from "@lib/data/categories"
 
@@ -121,13 +123,11 @@ export default function Footer() {
       )}
 
       <div className="content-container border-t border-white/10 py-6 text-center text-xs text-white/50 sm:text-left">
-        © Scaper Choice 2026. All Rights Reserved.
+        © {STORE_NAME} {new Date().getFullYear()}. All Rights Reserved.
       </div>
 
-      <div className="overflow-hidden" aria-hidden="true">
-        <div className="footer-wordmark mx-auto w-full max-w-none text-center">
-          Scaper Choice
-        </div>
+      <div className="overflow-hidden">
+        <FooterWordmark />
       </div>
     </footer>
   )
