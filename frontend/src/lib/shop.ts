@@ -12,7 +12,7 @@ export const SHOP_COPY = {
   emptyTitle: "No products found",
   emptyHint: "Try another category or a different search term.",
   gridLabel: "Products",
-  filterLabel: "Shop by category",
+  filterLabel: "Browse by category",
   paginationLabel: "Product pages",
 } as const
 

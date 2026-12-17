@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn"
 /** Navigation and header copy in one place. */
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
+  { href: "/shop", label: "Store" },
   { href: "/learn", label: "Learn" },
   { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact" },

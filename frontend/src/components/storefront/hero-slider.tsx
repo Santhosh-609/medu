@@ -70,7 +70,7 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                     className: "mt-6 sm:mt-8 sm:min-h-[50px] sm:px-7",
                   })}
                 >
-                  Shop Now
+                  Visit the Store
                 </LocalizedClientLink>
               </div>
             </div>

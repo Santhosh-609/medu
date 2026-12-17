@@ -6,7 +6,10 @@
  * previous solid icons are accepted.
  */
 export {
+  ArrowRight,
   ArrowUpRight as ArrowUpRightMini,
+  ChevronLeft,
+  ChevronRight,
   Circle as EllipseMiniSolid,
   CircleAlert as ExclamationCircleSolid,
   CircleCheck as CheckCircleMiniSolid,
@@ -21,7 +24,10 @@ export {
   Pencil as PencilSquare,
   Plus,
   Search as MagnifyingGlass,
+  Star,
   Trash2 as Trash,
   X as XMark,
   X as XMarkMini,
 } from "lucide-react"
+
+export { InstagramIcon, YoutubeIcon } from "./brand"

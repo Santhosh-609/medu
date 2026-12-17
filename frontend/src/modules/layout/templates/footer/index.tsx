@@ -203,7 +203,7 @@ export default function Footer() {
                     href="/shop"
                     className="hover:text-ui-fg-base"
                   >
-                    Shop
+                    Store
                   </LocalizedClientLink>
                 </li>
               </ul>

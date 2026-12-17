@@ -1,8 +1,6 @@
 "use client"
 
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { HttpTypes } from "@/types/domain"
-import { useRef } from "react"
+import type { HttpTypes } from "@/types/domain"
 
 import ProductCard from "@/components/storefront/product-card"
 import { Reveal, SectionHeading, ViewAllLink } from "@/components/ui"
@@ -18,18 +16,6 @@ export default function ProductRail({
   href?: string
   countdown?: boolean
 }) {
-  const track = useRef<HTMLDivElement>(null)
-
-  const scroll = (direction: 1 | -1) => {
-    const node = track.current
-    if (!node) return
-    const card = node.querySelector<HTMLElement>("article")
-    node.scrollBy({
-      left: direction * ((card?.offsetWidth ?? 280) + 20),
-      behavior: "smooth",
-    })
-  }
-
   if (!products.length) return null
 
   return (
@@ -43,33 +29,10 @@ export default function ProductRail({
             </span>
           )}
         </div>
-        <div className="flex items-center gap-4">
-          <ViewAllLink href={href} />
-          <div className="hidden gap-2 sm:flex">
-            <button
-              type="button"
-              aria-label="Previous products"
-              onClick={() => scroll(-1)}
-              className="flex size-10 items-center justify-center rounded-circle bg-surface shadow-key transition-transform hover:-translate-y-0.5"
-            >
-              <ChevronLeft className="size-5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next products"
-              onClick={() => scroll(1)}
-              className="flex size-10 items-center justify-center rounded-circle bg-surface shadow-key transition-transform hover:-translate-y-0.5"
-            >
-              <ChevronRight className="size-5" />
-            </button>
-          </div>
-        </div>
+        <ViewAllLink href={href} />
       </div>
 
-      <div
-        ref={track}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4 xl:grid-cols-5"
-      >
+      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-pl-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:scroll-pl-0 lg:grid-cols-4 xl:grid-cols-5">
         {products.map((product) => (
           <div
             key={product.id}

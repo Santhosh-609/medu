@@ -61,7 +61,7 @@ export default function ShopPage() {
   const { data, loading } = useAsyncData(() => loadShop(countryCode), [countryCode])
 
   usePageMeta({
-    title: "Shop",
+    title: "Store",
     description: "Explore all products and categories.",
   })
 

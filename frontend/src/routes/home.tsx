@@ -2,6 +2,7 @@ import HeroSlider, { type HeroSlide } from "@/components/storefront/hero-slider"
 import MainHero from "@/components/storefront/main-hero"
 import { ProductGridSkeleton } from "@/components/storefront/product-card-skeleton"
 import ProductRail from "@/components/storefront/product-rail"
+import ReviewsSection from "@/components/storefront/reviews-section"
 import { buttonVariants } from "@/components/ui"
 import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
@@ -11,27 +12,6 @@ import { getRegion } from "@lib/data/regions"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import type { HttpTypes } from "@/types/domain"
 import { useParams } from "@/lib/router"
-
-const REVIEWS = [
-  {
-    quote:
-      "The ordering experience was effortless and the product arrived exactly as described. Genuine quality, every time.",
-    name: "Priya Raman",
-    place: "Coimbatore, TN",
-  },
-  {
-    quote:
-      "Delivery was booked within a day and the team followed up until everything was perfect. I'll be back for more.",
-    name: "Daniel Okafor",
-    place: "Chennai, TN",
-  },
-  {
-    quote:
-      "Excellent guidance before I bought, and the packaging was spotless. This is how a store should feel.",
-    name: "Hannah Becker",
-    place: "Bengaluru, KA",
-  },
-]
 
 type HomeData = {
   products: HttpTypes.StoreProduct[]
@@ -103,12 +83,12 @@ export default function Home() {
 
       <section className="content-container pt-14 sm:pt-20">
         <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-surface shadow-float sm:aspect-[4/4] lg:aspect-[4/5]">
+          <div className="relative aspect-square overflow-hidden rounded-card bg-surface shadow-float">
             {products[1]?.images?.[0]?.url && (
               <img
                 src={products[1].images[0].url}
                 alt={products[1].title}
-                className="absolute inset-0 h-full w-full object-cover mix-blend-multiply"
+                className="absolute inset-0 h-full w-full object-contain mix-blend-multiply"
               />
             )}
           </div>
@@ -150,46 +130,15 @@ export default function Home() {
             </div>
             <LocalizedClientLink
               href="/shop"
-              className={buttonVariants({ variant: "dark", size: "md", className: "w-fit" })}
+              className={buttonVariants({ variant: "key", size: "md", className: "w-fit" })}
             >
-              Shop all products
+              View all products
             </LocalizedClientLink>
           </div>
         </div>
       </section>
 
-      <section className="content-container pt-14 sm:pt-20">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <p className="section-kicker">4.9 average from 2,400 reviews</p>
-            <h2 className="section-title mt-2">Loved in 12,000 homes</h2>
-          </div>
-        </div>
-        <div className="grid gap-5 md:grid-cols-3">
-          {REVIEWS.map((review) => (
-            <figure
-              key={review.name}
-              className="flex h-full flex-col justify-between gap-6 rounded-card border-4 border-white bg-surface p-6 shadow-float"
-            >
-              <blockquote className="text-sm leading-6 text-ink-2">
-                “{review.quote}”
-              </blockquote>
-              <figcaption className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-circle bg-blue-tint font-body text-xs font-bold text-blue">
-                  {review.name
-                    .split(" ")
-                    .map((part) => part[0])
-                    .join("")}
-                </span>
-                <span>
-                  <span className="block text-sm font-bold text-ink">{review.name}</span>
-                  <span className="block text-xs text-slate">{review.place}</span>
-                </span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      <ReviewsSection />
 
       <div className="pt-14 sm:pt-20">
         <HeroSlider slides={slides} />

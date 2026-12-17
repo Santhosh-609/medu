@@ -1,4 +1,4 @@
-import { Instagram, Youtube } from "lucide-react"
+import { InstagramIcon, YoutubeIcon } from "@/components/icons"
 
 import NewsletterForm from "@/components/storefront/newsletter-form"
 import { useAsyncData } from "@/lib/use-async"
@@ -9,7 +9,7 @@ const HELP = [
   { label: "Contact Us", href: "/contact" },
   { label: "Track Your Order", href: "/account/orders" },
   { label: "About Us", href: "/about" },
-  { label: "Shop", href: "/shop" },
+  { label: "Store", href: "/shop" },
 ]
 
 const POLICIES = [
@@ -88,14 +88,14 @@ export default function Footer() {
               aria-label="Instagram"
               className="flex size-11 items-center justify-center rounded-circle border border-white/20 transition-colors hover:bg-white hover:text-black"
             >
-              <Instagram className="size-5" />
+              <InstagramIcon className="size-5" />
             </a>
             <a
               href="https://youtube.com"
               aria-label="YouTube"
               className="flex size-11 items-center justify-center rounded-circle border border-white/20 transition-colors hover:bg-white hover:text-black"
             >
-              <Youtube className="size-5" />
+              <YoutubeIcon className="size-5" />
             </a>
           </div>
         </div>
@@ -124,8 +124,10 @@ export default function Footer() {
         © Scaper Choice 2026. All Rights Reserved.
       </div>
 
-      <div className="overflow-hidden px-4 sm:px-8" aria-hidden="true">
-        <div className="footer-wordmark mx-auto max-w-site">Scaper Choice</div>
+      <div className="overflow-hidden" aria-hidden="true">
+        <div className="footer-wordmark mx-auto w-full max-w-none text-center">
+          Scaper Choice
+        </div>
       </div>
     </footer>
   )

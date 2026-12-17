@@ -14,7 +14,7 @@ const HERO = {
   description:
     "Aquarium lights, filters and planted-tank substrates — genuine products, expert guidance and reliable support for every aquascape.",
   href: "/shop",
-  cta: "Shop Now",
+  cta: "Visit the Store",
 } as const
 
 export default function MainHero() {

@@ -54,7 +54,7 @@ export default function AboutPage() {
           href="/shop"
           className={buttonVariants({ variant: "primary", size: "md" })}
         >
-          Shop the collection
+          Explore the collection
         </LocalizedClientLink>
         <LocalizedClientLink
           href="/contact"

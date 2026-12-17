@@ -372,20 +372,25 @@ body {
   }
 }
 
-/* Giant gradient wordmark in the footer */
+/* Giant gradient wordmark in the footer. The vw-based size tracks the
+   viewport so "Scaper Choice" always fills the same share of the screen
+   without clipping on small phones or huge monitors. */
 .footer-wordmark {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(76px, 19.8vw, 300px);
-  line-height: 0.8;
-  letter-spacing: -0.06em;
+  font-size: clamp(48px, 16vw, 260px);
+  line-height: 0.82;
+  letter-spacing: -0.065em;
   color: transparent;
   background-clip: text;
   -webkit-background-clip: text;
-  background-image: linear-gradient(180deg, rgba(45, 111, 224, 0.9), rgba(14, 58, 134, 0.75), rgba(0, 0, 0, 0) 90%);
+  background-image: linear-gradient(180deg, rgba(45, 111, 224, 0.95), rgba(14, 58, 134, 0.8), rgba(0, 0, 0, 0) 92%);
   white-space: nowrap;
-  padding-top: 28px;
+  text-align: center;
+  padding-top: clamp(12px, 2vw, 28px);
   margin-bottom: -0.13em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
 }
 
 /* Bridge the untouched Medusa modules (cart, checkout, account) onto the

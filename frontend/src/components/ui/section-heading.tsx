@@ -1,3 +1,5 @@
+import { ArrowRight } from "@/components/icons"
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/cn"
 
 export function SectionHeading({
@@ -24,16 +26,26 @@ export function SectionHeading({
   )
 }
 
-export function ViewAllLink({ href }: { href: string }) {
+/** Shared, themed "view all" chip used by section headings and rails. */
+export function ViewAllLink({
+  href,
+  label = "View all",
+}: {
+  href: string
+  label?: string
+}) {
   return (
     <a
       href={href}
-      className="group/view shrink-0 font-body text-sm font-semibold text-ink transition-colors hover:text-blue"
+      className={buttonVariants({
+        variant: "outline",
+        size: "sm",
+        shape: "pill",
+        className: "gap-1.5",
+      })}
     >
-      view all
-      <span className="inline-block transition-transform group-hover/view:translate-x-0.5">
-        ›
-      </span>
+      {label}
+      <ArrowRight className="size-4" aria-hidden />
     </a>
   )
 }
