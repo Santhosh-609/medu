@@ -1,21 +1,77 @@
 "use client"
 
 import { Heart } from "lucide-react"
-import Image from "@/components/ui/image"
+import { useEffect, useRef, useState } from "react"
 
+import WishlistCard from "@/components/storefront/wishlist-card"
 import { buttonVariants } from "@/components/ui"
 import { useWishlist } from "@/context/use-wishlist"
+import { listProducts } from "@lib/data/products"
+import { usePageMeta } from "@/lib/use-page-meta"
+import { useParams } from "@/lib/router"
+import { STORE_NAME } from "@/lib/util/site"
+import { WISHLIST_COPY } from "@/lib/wishlist"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import type { HttpTypes } from "@/types/domain"
+
+/** Fields the wishlist card needs for live price and stock status. */
+const WISHLIST_PRODUCT_FIELDS =
+  "*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,*variants.images,*categories,+tags"
 
 export default function WishlistPage() {
-  const { items, remove } = useWishlist()
+  const { countryCode } = useParams<{ countryCode: string }>()
+  const { items } = useWishlist()
+  const [products, setProducts] = useState<Record<string, HttpTypes.StoreProduct>>({})
+  const attemptedHandles = useRef<Set<string>>(new Set())
+
+  usePageMeta({
+    title: `${WISHLIST_COPY.title} | ${STORE_NAME}`,
+    description: WISHLIST_COPY.metaDescription,
+  })
+
+  // Refresh price/stock for newly wishlisted handles; the stored
+  // snapshot keeps the card useful while this is in flight. Handles are
+  // marked attempted only once their fetch settles — marking them up
+  // front would let StrictMode's cancelled first pass block the retry,
+  // leaving cards stuck without stock/pricing data in dev.
+  useEffect(() => {
+    const missing = items.filter(
+      (item) => !products[item.id] && !attemptedHandles.current.has(item.handle),
+    )
+    if (missing.length === 0) return
+
+    let cancelled = false
+    void Promise.all(
+      missing.map((item) =>
+        listProducts({
+          countryCode,
+          queryParams: { handle: item.handle, fields: WISHLIST_PRODUCT_FIELDS },
+        })
+          .then(({ response }) => ({ handle: item.handle, product: response.products[0] ?? null }))
+          .catch(() => ({ handle: item.handle, product: null })),
+      ),
+    ).then((results) => {
+      if (cancelled) return
+      results.forEach((result) => attemptedHandles.current.add(result.handle))
+      setProducts((prev) => {
+        const next = { ...prev }
+        results.forEach(({ product }) => {
+          if (product) next[product.id] = product
+        })
+        return next
+      })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [countryCode, items, products])
 
   return (
     <div className="content-container py-14 sm:py-20">
       <div className="mb-8 flex items-center gap-3">
         <Heart className="size-7 fill-blue text-blue" />
         <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          Wishlist
+          {WISHLIST_COPY.title}
         </h1>
         <span className="rounded-circle bg-blue-tint px-2.5 py-1 text-xs font-bold text-blue">
           {items.length}
@@ -24,51 +80,18 @@ export default function WishlistPage() {
 
       {items.length === 0 ? (
         <div className="rounded-panel bg-blue-panel p-10 text-center shadow-panel sm:p-16">
-          <p className="text-base text-ink-2">
-            Your wishlist is empty. Save the pieces you love and find them here.
-          </p>
+          <p className="text-base text-ink-2">{WISHLIST_COPY.emptyMessage}</p>
           <LocalizedClientLink
-            href="/shop"
+            href={WISHLIST_COPY.emptyHref}
             className={buttonVariants({ variant: "primary", size: "md", className: "mt-6" })}
           >
-            Browse the shop
+            {WISHLIST_COPY.emptyCta}
           </LocalizedClientLink>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
-            <article
-              key={item.id}
-              className="rounded-card bg-surface p-2 shadow-float"
-            >
-              <LocalizedClientLink href={`/products/${item.handle}`}>
-                <span className="relative block aspect-square w-full overflow-hidden rounded-media bg-well">
-                  {item.thumbnail && (
-                    <Image
-                      src={item.thumbnail}
-                      alt={item.title}
-                      fill
-                      sizes="240px"
-                      className="object-cover mix-blend-multiply"
-                    />
-                  )}
-                </span>
-              </LocalizedClientLink>
-              <div className="flex items-start justify-between gap-2 p-3">
-                <div className="min-w-0">
-                  <p className="line-clamp-2 text-sm font-bold text-ink">{item.title}</p>
-                  <p className="mt-1 text-sm font-semibold text-blue">{item.price}</p>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`Remove ${item.title}`}
-                  onClick={() => remove(item.id)}
-                  className="rounded-circle bg-well px-3 py-2 text-xs font-bold text-ink-2 hover:text-blue"
-                >
-                  Remove
-                </button>
-              </div>
-            </article>
+            <WishlistCard key={item.id} item={item} product={products[item.id]} />
           ))}
         </div>
       )}

@@ -35,7 +35,6 @@ const Privacy = lazy(() => import("./routes/privacy"))
 const Terms = lazy(() => import("./routes/terms"))
 const Shipping = lazy(() => import("./routes/shipping"))
 const Returns = lazy(() => import("./routes/returns"))
-const Store = lazy(() => import("./routes/store"))
 const VerifyAccount = lazy(() => import("./routes/verify-account"))
 const Markdown = lazy(() => import("./routes/markdown"))
 const Llms = lazy(() => import("./routes/llms"))
@@ -72,7 +71,6 @@ export default function App() {
               <Route path="terms" element={<Terms />} />
               <Route path="shipping" element={<Shipping />} />
               <Route path="returns" element={<Returns />} />
-              <Route path="store" element={<Store />} />
               <Route path="verify-account" element={<VerifyAccount />} />
               <Route path="categories/*" element={<Categories />} />
               <Route path="collections/:handle" element={<Collections />} />

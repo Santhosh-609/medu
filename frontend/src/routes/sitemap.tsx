@@ -3,7 +3,10 @@ import { commerce } from "@/lib/api/client"
 
 const STATIC_PATHS = [
   "",
-  "/store",
+  "/shop",
+  "/about",
+  "/gallery",
+  "/learn",
   "/shipping",
   "/returns",
   "/terms",

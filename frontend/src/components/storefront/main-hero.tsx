@@ -20,7 +20,7 @@ const HERO = {
 export default function MainHero() {
   return (
     <section className="relative" aria-label={`${STORE_NAME} storefront`}>
-      <div className="relative min-h-[550px] w-full overflow-hidden sm:min-h-[625px] lg:aspect-[1.932] lg:min-h-0">
+      <div className="relative min-h-[605px] w-full overflow-hidden sm:min-h-[688px] lg:aspect-[1.756] lg:min-h-0">
         <Image
           src={HERO.image}
           alt=""

@@ -2,6 +2,7 @@ import { InstagramIcon, YoutubeIcon } from "@/components/icons"
 
 import FooterWordmark from "@/components/storefront/footer-wordmark"
 import NewsletterForm from "@/components/storefront/newsletter-form"
+import { CONTACT_INFO } from "@/lib/contact"
 import { useAsyncData } from "@/lib/use-async"
 import { STORE_NAME } from "@/lib/util/site"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -82,8 +83,16 @@ export default function Footer() {
 
         <div>
           <h3 className="mb-4 font-body text-base font-bold">Customer Care</h3>
-          <p className="text-sm text-white/70">+91 95263 24888</p>
-          <p className="mb-5 text-sm text-white/70">contact@scaper_choice.local</p>
+          <p className="text-sm text-white/70">
+            <a href={CONTACT_INFO.phoneHref} className="hover:text-white">
+              {CONTACT_INFO.phoneDisplay}
+            </a>
+          </p>
+          <p className="mb-5 text-sm text-white/70">
+            <a href={CONTACT_INFO.emailHref} className="hover:text-white">
+              {CONTACT_INFO.email}
+            </a>
+          </p>
           <div className="flex gap-3">
             <a
               href="https://instagram.com"

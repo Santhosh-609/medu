@@ -8,7 +8,7 @@ import { Fragment } from "react"
 
 const SideMenuItems = {
   Home: "/",
-  Store: "/store",
+  Shop: "/shop",
   Account: "/account",
   Cart: "/cart",
 }

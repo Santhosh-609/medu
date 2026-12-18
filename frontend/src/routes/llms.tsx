@@ -24,7 +24,7 @@ async function loadLlms(origin: string) {
 URLs start at the site root, for example \`${origin}\`.
 
 ## Shop
-- [All products](${origin}/store)
+- [All products](${origin}/shop)
 ${links.join("\n")}
 - Search: ${origin}/search?q={query}
 

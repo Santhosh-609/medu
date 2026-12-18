@@ -27,7 +27,7 @@ import { isVariantInStock } from "@lib/util/inventory"
 import { productImageUrl } from "@lib/util/product-image"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
-function badgeOf(product: HttpTypes.StoreProduct) {
+export function badgeOf(product: HttpTypes.StoreProduct) {
   const price = getProductPrice({ product }).cheapestPrice
   if (price && Number(price.percentage_diff) > 0) {
     return { label: `Sale ${price.percentage_diff}%`, variant: "red" as const }
