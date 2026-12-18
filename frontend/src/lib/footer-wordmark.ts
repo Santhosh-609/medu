@@ -6,16 +6,12 @@
  * motion numbers below are the only place the walk maths reads from, so
  * retuning the wander never requires hunting through the components.
  */
-/** SVG canvas the fallback shrimp artwork is drawn on. */
-export const FOOTER_SHRIMP_VIEWBOX = { width: 190, height: 90 } as const
-
 /**
- * Real cherry-shrimp WebM clips (true alpha) used in place of the SVG
- * artwork wherever the browser can play VP9-alpha. The SVG shrimp in
- * `footer-shrimp.tsx` remains as the fallback for browsers that cannot
- * (notably some Safari versions). Frame sizes differ slightly between
- * clips; both are 720 tall with the shrimp centred, so one shared
- * aspect box with `object-fit: contain` covers either.
+ * Real cherry-shrimp WebM clips (true alpha), played wherever the
+ * browser can decode VP9-alpha; elsewhere the shrimp stays hidden.
+ * Frame sizes differ slightly between clips; both are 720 tall with
+ * the shrimp centred, so one shared aspect box with `object-fit:
+ * contain` covers either.
  */
 export const FOOTER_SHRIMP_VIDEO = {
   move: {
@@ -34,8 +30,7 @@ export const FOOTER_WORDMARK = {
   /**
    * Shrimp box width as a share of the wordmark font size. The shrimp
    * itself fills ~90% of the video frame (the rest is transparent
-   * padding), so this keeps the visible shrimp about the same size
-   * the old full-bleed SVG artwork was.
+   * padding), so this keeps the visible shrimp at a consistent size.
    */
   shrimpWidthRatio: 0.62,
   /** Horizontal walk speed, in em per second. */

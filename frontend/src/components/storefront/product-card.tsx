@@ -7,9 +7,11 @@ import { useParams } from "@/lib/router"
 import { useState } from "react"
 
 import { Badge, Button } from "@/components/ui"
+import { useCartStore } from "@/context/cart-store"
 import { useWishlist } from "@/context/use-wishlist"
 import { cn } from "@/lib/cn"
 import { addCartItem, updateCartItemQuantity } from "@/lib/cart-actions"
+import { toastAddedToWishlist, toastError, toastRemovedFromWishlist } from "@/lib/toast"
 import {
   PRODUCT_CARD_COPY,
   PRODUCT_CARD_MAX_QUANTITY,
@@ -51,8 +53,7 @@ export default function ProductCard({
 }) {
   const { countryCode } = useParams<{ countryCode: string }>()
   const { has, toggle } = useWishlist()
-  const [quantity, setQuantity] = useState<number | null>(null)
-  const [lineId, setLineId] = useState<string | null>(null)
+  const { lineForVariant } = useCartStore()
   const [busy, setBusy] = useState(false)
 
   const price = getProductPrice({ product }).cheapestPrice
@@ -63,39 +64,32 @@ export default function ProductCard({
   const secondImage = images[1]?.url
   const inStock = product.variants?.some((variant) => isVariantInStock(variant)) ?? false
 
+  // The variant this card adds (and whose cart line its stepper mirrors).
+  const addVariant =
+    product.variants?.find((item) => isVariantInStock(item)) ?? product.variants?.[0]
+  const cartLine = lineForVariant(addVariant?.id)
+
   const onAdd = async () => {
-    const variant =
-      product.variants?.find((item) => isVariantInStock(item)) ??
-      product.variants?.[0]
-    if (!variant?.id || busy) return
+    if (!addVariant?.id || busy) return
 
     setBusy(true)
     try {
-      const result = await addCartItem({ variantId: variant.id, countryCode })
-      setLineId(result.lineId)
-      setQuantity(result.quantity)
+      await addCartItem({ variantId: addVariant.id, countryCode })
     } catch {
-      setLineId(null)
-      setQuantity(null)
+      toastError()
     } finally {
       setBusy(false)
     }
   }
 
   const changeQuantity = async (next: number) => {
-    if (!lineId || busy || next > PRODUCT_CARD_MAX_QUANTITY) return
+    if (!cartLine || busy || next > PRODUCT_CARD_MAX_QUANTITY) return
 
     setBusy(true)
     try {
-      const result = await updateCartItemQuantity(lineId, next)
-      if (result === null) {
-        setLineId(null)
-        setQuantity(null)
-      } else {
-        setQuantity(result)
-      }
+      await updateCartItemQuantity(cartLine.lineId, next)
     } catch {
-      // Keep the current quantity if the update fails.
+      toastError()
     } finally {
       setBusy(false)
     }
@@ -140,7 +134,7 @@ export default function ProductCard({
         type="button"
         aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
         aria-pressed={wished}
-        onClick={() =>
+        onClick={() => {
           toggle({
             id: product.id,
             handle: product.handle,
@@ -148,10 +142,15 @@ export default function ProductCard({
             thumbnail,
             price: price?.calculated_price,
           })
-        }
+          if (wished) {
+            toastRemovedFromWishlist(product.title)
+          } else {
+            toastAddedToWishlist(product.title)
+          }
+        }}
         className={cn(
           "absolute right-4 top-4 z-10 flex size-9 items-center justify-center rounded-circle bg-surface/95 shadow-key transition-colors hover:text-blue",
-          wished ? "text-blue" : "text-ink-2"
+          wished ? "text-blue" : "text-ink-2",
         )}
       >
         <Heart className={cn("size-[17px]", wished && "fill-current")} />
@@ -173,9 +172,7 @@ export default function ProductCard({
             {price?.calculated_price ?? "—"}
           </span>
           {price && Number(price.percentage_diff) > 0 && (
-            <span className="text-xs text-slate line-through">
-              {price.original_price}
-            </span>
+            <span className="text-xs text-slate line-through">{price.original_price}</span>
           )}
         </div>
 
@@ -185,7 +182,7 @@ export default function ProductCard({
             {inStock ? PRODUCT_CARD_COPY.inStock : PRODUCT_CARD_COPY.outOfStock}
           </span>
 
-          {quantity !== null && lineId ? (
+          {cartLine ? (
             <div className={productStepperClass()}>
               <Button
                 variant="ghost"
@@ -193,24 +190,21 @@ export default function ProductCard({
                 shape="pill"
                 aria-label={PRODUCT_CARD_COPY.decrease}
                 disabled={busy}
-                onClick={() => changeQuantity(quantity - 1)}
+                onClick={() => changeQuantity(cartLine.quantity - 1)}
                 className={productStepperButtonClass()}
               >
                 <Minus />
               </Button>
-              <span
-                className={productStepperQuantityClass()}
-                aria-live="polite"
-              >
-                {quantity}
+              <span className={productStepperQuantityClass()} aria-live="polite">
+                {cartLine.quantity}
               </span>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 shape="pill"
                 aria-label={PRODUCT_CARD_COPY.increase}
-                disabled={busy || quantity >= PRODUCT_CARD_MAX_QUANTITY}
-                onClick={() => changeQuantity(quantity + 1)}
+                disabled={busy || cartLine.quantity >= PRODUCT_CARD_MAX_QUANTITY}
+                onClick={() => changeQuantity(cartLine.quantity + 1)}
                 className={productStepperButtonClass()}
               >
                 <Plus />

@@ -1,24 +1,21 @@
-import { Button, Heading, Text } from "@modules/common/components/ui"
+import { buttonVariants } from "@/components/ui"
+import { CART_COPY } from "@/lib/cart-page"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const SignInPrompt = () => {
   return (
-    <div className="bg-white flex items-center justify-between">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-field bg-blue-tint p-4">
       <div>
-        <Heading level="h2" className="txt-xlarge">
-          Already have an account?
-        </Heading>
-        <Text className="txt-medium text-ui-fg-subtle mt-2">
-          Sign in for a better experience.
-        </Text>
+        <p className="font-display text-base font-bold text-ink">{CART_COPY.signInTitle}</p>
+        <p className="mt-0.5 text-sm text-ink-2">{CART_COPY.signInText}</p>
       </div>
-      <div>
-        <LocalizedClientLink href="/account">
-          <Button variant="secondary" className="h-10" data-testid="sign-in-button">
-            Sign in
-          </Button>
-        </LocalizedClientLink>
-      </div>
+      <LocalizedClientLink
+        href={CART_COPY.signInHref}
+        className={buttonVariants({ variant: "key", size: "sm", shape: "pill" })}
+        data-testid="sign-in-button"
+      >
+        {CART_COPY.signInCta}
+      </LocalizedClientLink>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import WishlistProvider from "@/context/wishlist-provider"
+import { CartStoreProvider } from "@/context/cart-store"
 import { useEffect } from "react"
 import { clearApiCache } from "@/lib/api/client"
 import { useAsyncData } from "@/lib/use-async"
@@ -65,29 +66,23 @@ export default function MainLayout() {
 
   return (
     <WishlistProvider>
-      <Header
-        cartCount={cart?.items?.length ?? 0}
-        products={products}
-        forceSolid={pathname === "/" && Boolean(customer && cart)}
-      />
-      <div className={cn(pathname !== "/" && "pt-[68px] lg:pt-[76px]")}>
-        {customer && cart && (
-          <div className={cn(pathname === "/" && "pt-[68px] lg:pt-[76px]")}>
-            <CartMismatchBanner customer={customer} cart={cart} />
-          </div>
-        )}
-        {cart && (
-          <FreeShippingPriceNudge
-            variant="popup"
-            cart={cart}
-            shippingOptions={shippingOptions}
-          />
-        )}
-        <main className="min-h-[60vh]">
-          <Outlet />
-        </main>
-      </div>
-      <Footer />
+      <CartStoreProvider>
+        <Header cartCount={cart?.items?.length ?? 0} products={products} />
+        <div className={cn(pathname !== "/" && "pt-[68px] lg:pt-[76px]")}>
+          {customer && cart && (
+            <div>
+              <CartMismatchBanner customer={customer} cart={cart} />
+            </div>
+          )}
+          {cart && (
+            <FreeShippingPriceNudge variant="popup" cart={cart} shippingOptions={shippingOptions} />
+          )}
+          <main className="min-h-[60vh]">
+            <Outlet />
+          </main>
+        </div>
+        <Footer />
+      </CartStoreProvider>
     </WishlistProvider>
   )
 }

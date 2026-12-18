@@ -1,3 +1,4 @@
+import { CART_COPY } from "@/lib/cart-page"
 import { retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
 import CartTemplate from "@modules/cart/templates"
@@ -31,8 +32,8 @@ export default function Cart() {
   const { data, loading } = useAsyncData(() => loadCart(), [])
 
   usePageMeta({
-    title: "Cart",
-    description: "View your cart",
+    title: CART_COPY.metaTitle,
+    description: CART_COPY.metaDescription,
   })
 
   if (loading || !data) return <div className="content-container py-20" />

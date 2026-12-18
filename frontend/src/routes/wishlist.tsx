@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react"
 
 import WishlistCard from "@/components/storefront/wishlist-card"
 import { buttonVariants } from "@/components/ui"
+import { useCartStore } from "@/context/cart-store"
 import { useWishlist } from "@/context/use-wishlist"
 import { listProducts } from "@lib/data/products"
 import { usePageMeta } from "@/lib/use-page-meta"
 import { useParams } from "@/lib/router"
 import { STORE_NAME } from "@/lib/util/site"
-import { WISHLIST_COPY } from "@/lib/wishlist"
+import { WISHLIST_COPY, wishlistVariant } from "@/lib/wishlist"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import type { HttpTypes } from "@/types/domain"
 
@@ -22,6 +23,7 @@ export default function WishlistPage() {
   const { countryCode } = useParams<{ countryCode: string }>()
   const { items } = useWishlist()
   const [products, setProducts] = useState<Record<string, HttpTypes.StoreProduct>>({})
+  const { lineForVariant } = useCartStore()
   const attemptedHandles = useRef<Set<string>>(new Set())
 
   usePageMeta({
@@ -90,9 +92,18 @@ export default function WishlistPage() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map((item) => (
-            <WishlistCard key={item.id} item={item} product={products[item.id]} />
-          ))}
+          {items.map((item) => {
+            const product = products[item.id]
+            const variantId = wishlistVariant(product)?.id
+            return (
+              <WishlistCard
+                key={item.id}
+                item={item}
+                product={product}
+                cartLine={lineForVariant(variantId)}
+              />
+            )
+          })}
         </div>
       )}
     </div>

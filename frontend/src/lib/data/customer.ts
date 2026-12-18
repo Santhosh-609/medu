@@ -1,4 +1,5 @@
-
+import { getSafeNextPath } from "@/lib/auth-redirect"
+import { toastSignedOut, toastWelcomeBack } from "@/lib/toast"
 import { commerce } from "@/lib/api/client"
 import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@/types/domain"
@@ -12,7 +13,6 @@ import {
   getCartId,
   getPendingCustomer,
   removeAuthToken,
-  removeCartId,
   removePendingCustomer,
   setAuthToken,
   setPendingCustomer,
@@ -35,37 +35,36 @@ async function requestVerificationEmail(email: string, token: string) {
     },
     {
       authorization: `Bearer ${token}`,
-    }
+    },
   )
 }
 
-export const retrieveCustomer =
-  async (): Promise<HttpTypes.StoreCustomer | null> => {
-    const authHeaders = await getAuthHeaders()
+export const retrieveCustomer = async (): Promise<HttpTypes.StoreCustomer | null> => {
+  const authHeaders = await getAuthHeaders()
 
-    if (!("authorization" in authHeaders)) return null
+  if (!("authorization" in authHeaders)) return null
 
-    const headers = {
-      ...authHeaders,
-    }
-
-    const next = {
-      ...(await getCacheOptions("customers")),
-    }
-
-    return await commerce.client
-      .fetch<{ customer: HttpTypes.StoreCustomer }>(`/store/customers/me`, {
-        method: "GET",
-        query: {
-          fields: "*orders",
-        },
-        headers,
-        next,
-        cache: "force-cache",
-      })
-      .then(({ customer }) => customer)
-      .catch(() => null)
+  const headers = {
+    ...authHeaders,
   }
+
+  const next = {
+    ...(await getCacheOptions("customers")),
+  }
+
+  return await commerce.client
+    .fetch<{ customer: HttpTypes.StoreCustomer }>(`/store/customers/me`, {
+      method: "GET",
+      query: {
+        fields: "*orders",
+      },
+      headers,
+      next,
+      cache: "force-cache",
+    })
+    .then(({ customer }) => customer)
+    .catch(() => null)
+}
 
 export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
   const headers = {
@@ -85,7 +84,7 @@ export const updateCustomer = async (body: HttpTypes.StoreUpdateCustomer) => {
 
 export async function signup(
   _currentState: unknown,
-  formData: FormData
+  formData: FormData,
 ): Promise<CustomerAuthState> {
   const password = formData.get("password") as string
   const customerForm = {
@@ -125,7 +124,7 @@ export async function signup(
 
 export async function login(
   _currentState: unknown,
-  formData: FormData
+  formData: FormData,
 ): Promise<CustomerAuthState> {
   const email = formData.get("email") as string
   const password = formData.get("password") as string
@@ -136,10 +135,7 @@ export async function login(
 // Logs the customer in and reconciles the customer record. The behavior is
 // driven entirely by the backend's login response, so it works whether or not
 // email verification is enabled.
-async function completeLogin(
-  email: string,
-  password: string
-): Promise<CustomerAuthState> {
+async function completeLogin(email: string, password: string): Promise<CustomerAuthState> {
   let result: Awaited<ReturnType<typeof commerce.auth.login>>
 
   try {
@@ -203,7 +199,7 @@ async function completeLogin(
           phone: pending?.phone,
         },
         {},
-        { authorization: `Bearer ${token}` }
+        { authorization: `Bearer ${token}` },
       )
 
       token = (await commerce.auth.login("customer", "emailpass", {
@@ -228,6 +224,18 @@ async function completeLogin(
     return { state: "error", error: String(error) }
   }
 
+  toastWelcomeBack()
+
+  // Honour a guarded destination (?next=/checkout, /account/orders, …)
+  // here, while the auth action is still in flight — by the time the
+  // form state settles, the account layout may already have swapped
+  // the login form for the overview. No `next` → the layout reload
+  // shows the overview as before.
+  if (typeof window !== "undefined") {
+    const nextPath = getSafeNextPath(window.location.search, "")
+    if (nextPath) redirect(nextPath)
+  }
+
   return { state: "success" }
 }
 
@@ -236,7 +244,7 @@ async function completeLogin(
 // The confirm route doesn't require authentication, so this works even when the
 // customer opens the link on a different device than the one they signed up on.
 export async function confirmEmailVerification(
-  token: string
+  token: string,
 ): Promise<{ success: boolean; error?: string }> {
   try {
     await commerce.auth.verification.confirm({ code: token })
@@ -248,13 +256,18 @@ export async function confirmEmailVerification(
 
 export async function signout(countryCode: string) {
   await commerce.auth.logout()
+  toastSignedOut()
 
   await removeAuthToken()
+  await removePendingCustomer()
 
   const customerCacheTag = await getCacheTag("customers")
   revalidateTag(customerCacheTag, { expire: 0 })
 
-  await removeCartId()
+  // The cart token is intentionally kept across sign-out: the cart
+  // itself carries no identity, guests reuse it as-is, and the next
+  // sign-in transfers ownership to that customer (see transferCart)
+  // instead of orphaning the items like a fresh cart would.
 
   const cartCacheTag = await getCacheTag("carts")
   revalidateTag(cartCacheTag, { expire: 0 })
@@ -279,7 +292,7 @@ export async function transferCart() {
 
 export const addCustomerAddress = async (
   currentState: Record<string, unknown>,
-  formData: FormData
+  formData: FormData,
 ): Promise<{ success: boolean; error: string | null }> => {
   const isDefaultBilling = (currentState.isDefaultBilling as boolean) || false
   const isDefaultShipping = (currentState.isDefaultShipping as boolean) || false
@@ -315,9 +328,7 @@ export const addCustomerAddress = async (
     })
 }
 
-export const deleteCustomerAddress = async (
-  addressId: string
-): Promise<void> => {
+export const deleteCustomerAddress = async (addressId: string): Promise<void> => {
   const headers = {
     ...(await getAuthHeaders()),
   }
@@ -336,10 +347,9 @@ export const deleteCustomerAddress = async (
 
 export const updateCustomerAddress = async (
   currentState: Record<string, unknown>,
-  formData: FormData
+  formData: FormData,
 ): Promise<{ success: boolean; error: string | null }> => {
-  const addressId =
-    (currentState.addressId as string) || (formData.get("addressId") as string)
+  const addressId = (currentState.addressId as string) || (formData.get("addressId") as string)
 
   if (!addressId) {
     return { success: false, error: "Address ID is required" }

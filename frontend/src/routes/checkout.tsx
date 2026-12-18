@@ -1,8 +1,8 @@
-import { retrieveCart } from "@lib/data/cart"
+import { getOrSetCart, retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
 import CheckoutForm from "@modules/checkout/templates/checkout-form"
 import CheckoutSummary from "@modules/checkout/templates/checkout-summary"
-import { notFound } from "@/lib/router"
+import { notFound, useParams } from "@/lib/router"
 import { useAsyncData } from "@/lib/use-async"
 import { usePageMeta } from "@/lib/use-page-meta"
 
@@ -11,15 +11,22 @@ type CheckoutData = {
   customer: Awaited<ReturnType<typeof retrieveCustomer>>
 }
 
-async function loadCheckout(): Promise<CheckoutData> {
-  const cart = await retrieveCart()
+async function loadCheckout(countryCode: string): Promise<CheckoutData> {
   const customer = await retrieveCustomer()
+  let cart = await retrieveCart()
+
+  // Signed-in customer on a fresh browser/session (no cart token):
+  // resolve or create their cart instead of dead-ending on the 404.
+  if (!cart && customer) {
+    cart = await getOrSetCart(countryCode).catch(() => null)
+  }
 
   return { cart, customer }
 }
 
 export default function Checkout() {
-  const { data, loading } = useAsyncData(() => loadCheckout(), [])
+  const { countryCode } = useParams<{ countryCode: string }>()
+  const { data, loading } = useAsyncData(() => loadCheckout(countryCode), [countryCode])
 
   usePageMeta({ title: "Checkout" })
 
@@ -30,7 +37,7 @@ export default function Checkout() {
   if (!cart) return notFound()
 
   return (
-    <div className="grid grid-cols-1 small:grid-cols-[1fr_416px] content-container gap-x-40 py-12">
+    <div className="grid grid-cols-1 content-container gap-10 py-12 small:grid-cols-[1fr_400px]">
       <CheckoutForm cart={cart} customer={customer} />
       <CheckoutSummary cart={cart} />
     </div>

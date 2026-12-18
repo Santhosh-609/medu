@@ -30,6 +30,7 @@
     "react-dom": "19.0.5",
     "react-instantsearch": "^7.46.0",
     "react-router-dom": "^7.18.5",
+    "sonner": "^2.0.8",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-radix": "^2.8.0"
   },

@@ -1,40 +1,63 @@
+import { Spinner } from "@/components/icons"
+import { useAsyncData } from "@/lib/use-async"
+import { retrieveCustomer } from "@lib/data/customer"
+import { ACCOUNT_PATH } from "@/lib/auth-redirect"
+import { STORE_NAME } from "@/lib/util/site"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ChevronDown from "@modules/common/icons/chevron-down"
 import MedusaCTA from "@modules/layout/components/medusa-cta"
-import { Outlet } from "react-router-dom"
+import { Navigate, Outlet } from "react-router-dom"
 
+/**
+ * Checkout is for signed-in customers only: visitors are sent to
+ * sign in first (returning here afterwards) so an order is never
+ * placed — or paid for — as a guest.
+ */
 export default function CheckoutLayout() {
+  const { data, loading } = useAsyncData(
+    async () => ({
+      customer: await retrieveCustomer().catch(() => null),
+    }),
+    [],
+  )
+
+  if (!loading && data && !data.customer) {
+    return <Navigate to={`${ACCOUNT_PATH}?next=${encodeURIComponent("/checkout")}`} replace />
+  }
+
   return (
-    <div className="w-full bg-white relative small:min-h-screen">
-      <div className="h-16 bg-white border-b ">
-        <nav className="flex h-full items-center content-container justify-between">
+    <div className="relative w-full bg-canvas small:min-h-screen">
+      <div className="h-16 border-b border-line bg-surface">
+        <nav className="content-container flex h-full items-center justify-between">
           <LocalizedClientLink
             href="/cart"
-            className="text-small-semi text-ui-fg-base flex items-center gap-x-2 uppercase flex-1 basis-0"
+            className="flex flex-1 basis-0 items-center gap-x-2 font-body text-sm font-semibold text-ink-2 transition-colors hover:text-blue"
             data-testid="back-to-cart-link"
           >
             <ChevronDown className="rotate-90" size={16} />
-            <span className="mt-px hidden small:block txt-compact-plus text-ui-fg-subtle hover:text-ui-fg-base ">
-              Back to shopping cart
-            </span>
-            <span className="mt-px block small:hidden txt-compact-plus text-ui-fg-subtle hover:text-ui-fg-base">
-              Back
-            </span>
+            <span className="mt-px hidden small:block">Back to shopping cart</span>
+            <span className="mt-px block small:hidden">Back</span>
           </LocalizedClientLink>
           <LocalizedClientLink
             href="/"
-            className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
+            className="font-display text-base font-bold uppercase tracking-[0.08em] text-ink transition-colors hover:text-blue"
             data-testid="store-link"
           >
-            Scaper Choice
+            {STORE_NAME}
           </LocalizedClientLink>
           <div className="flex-1 basis-0" />
         </nav>
       </div>
       <div className="relative" data-testid="checkout-container">
-        <Outlet />
+        {loading || !data ? (
+          <div className="content-container flex justify-center py-20">
+            <Spinner className="size-8 animate-spin text-blue" aria-label="Loading checkout" />
+          </div>
+        ) : (
+          <Outlet />
+        )}
       </div>
-      <div className="py-4 w-full flex items-center justify-center">
+      <div className="flex w-full items-center justify-center py-4">
         <MedusaCTA />
       </div>
     </div>

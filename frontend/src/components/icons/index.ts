@@ -6,6 +6,7 @@
  * previous solid icons are accepted.
  */
 export {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight as ArrowUpRightMini,
   ChevronLeft,
@@ -14,6 +15,7 @@ export {
   CircleAlert as ExclamationCircleSolid,
   CircleCheck as CheckCircleMiniSolid,
   CircleCheck as CheckCircleSolid,
+  Check,
   ChevronDown as ChevronDownMini,
   ChevronsUpDown as ChevronUpDown,
   CircleX as XCircleSolid,

@@ -1,6 +1,8 @@
 "use client"
 
-import { Button } from "@modules/common/components/ui"
+import { buttonVariants } from "@/components/ui"
+import { ACCOUNT_COPY } from "@/lib/account"
+import { CART_COPY } from "@/lib/cart-page"
 
 import OrderCard from "../order-card"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -9,14 +11,9 @@ import { HttpTypes } from "@/types/domain"
 const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
   if (orders?.length) {
     return (
-      <div className="flex flex-col gap-y-8 w-full">
+      <div className="flex w-full flex-col gap-4">
         {orders.map((o) => (
-          <div
-            key={o.id}
-            className="border-b border-gray-200 pb-6 last:pb-0 last:border-none"
-          >
-            <OrderCard order={o} />
-          </div>
+          <OrderCard key={o.id} order={o} />
         ))}
       </div>
     )
@@ -24,20 +21,25 @@ const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
 
   return (
     <div
-      className="w-full flex flex-col items-center gap-y-4"
+      className="w-full rounded-panel bg-blue-panel p-10 text-center shadow-panel sm:p-16"
       data-testid="no-orders-container"
     >
-      <h2 className="text-large-semi">Nothing to see here</h2>
-      <p className="text-base-regular">
-        You don&apos;t have any orders yet, let us change that {":)"}
-      </p>
-      <div className="mt-4">
-        <LocalizedClientLink href="/" passHref>
-          <Button data-testid="continue-shopping-button">
-            Continue shopping
-          </Button>
-        </LocalizedClientLink>
-      </div>
+      <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
+        {ACCOUNT_COPY.noOrdersTitle}
+      </h2>
+      <p className="mt-2 text-sm text-ink-2 sm:text-base">{ACCOUNT_COPY.noOrdersText}</p>
+      <LocalizedClientLink
+        href={CART_COPY.emptyHref}
+        data-testid="continue-shopping-button"
+        className={buttonVariants({
+          variant: "primary",
+          size: "md",
+          shape: "pill",
+          className: "mt-6",
+        })}
+      >
+        {ACCOUNT_COPY.continueShopping}
+      </LocalizedClientLink>
     </div>
   )
 }

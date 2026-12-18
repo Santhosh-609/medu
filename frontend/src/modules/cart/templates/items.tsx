@@ -1,9 +1,9 @@
 import repeat from "@lib/util/repeat"
 import { HttpTypes } from "@/types/domain"
-import { Heading, Table } from "@modules/common/components/ui"
 
 import Item from "@modules/cart/components/item"
 import SkeletonLineItem from "@modules/skeletons/components/skeleton-line-item"
+import { CART_COPY, cartItemCountLabel } from "@/lib/cart-page"
 
 type ItemsTemplateProps = {
   cart?: HttpTypes.StoreCart
@@ -11,45 +11,31 @@ type ItemsTemplateProps = {
 
 const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
   const items = cart?.items
+  const sorted = items
+    ? [...items].sort((a, b) => ((a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1))
+    : undefined
+
   return (
     <div>
-      <div className="pb-3 flex items-center">
-        <Heading className="text-[2rem] leading-[2.75rem]">Cart</Heading>
+      <div className="flex items-center gap-3">
+        <h2 className="font-display text-xl font-bold tracking-tight text-ink">
+          {CART_COPY.itemsHeading}
+        </h2>
+        {sorted && (
+          <span className="rounded-circle bg-blue-tint px-2.5 py-1 text-xs font-bold text-blue">
+            {cartItemCountLabel(sorted.length)}
+          </span>
+        )}
       </div>
-      <Table>
-        <Table.Header className="border-t-0">
-          <Table.Row className="text-ui-fg-subtle txt-medium-plus">
-            <Table.HeaderCell className="!pl-0">Item</Table.HeaderCell>
-            <Table.HeaderCell></Table.HeaderCell>
-            <Table.HeaderCell>Quantity</Table.HeaderCell>
-            <Table.HeaderCell className="hidden small:table-cell">
-              Price
-            </Table.HeaderCell>
-            <Table.HeaderCell className="!pr-0 text-right">
-              Total
-            </Table.HeaderCell>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {items
-            ? items
-                .sort((a, b) => {
-                  return (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
-                })
-                .map((item) => {
-                  return (
-                    <Item
-                      key={item.id}
-                      item={item}
-                      currencyCode={cart?.currency_code}
-                    />
-                  )
-                })
-            : repeat(5).map((i) => {
-                return <SkeletonLineItem key={i} />
-              })}
-        </Table.Body>
-      </Table>
+      <ul className="mt-2 divide-y divide-line">
+        {sorted
+          ? sorted.map((item) => {
+              return <Item key={item.id} item={item} currencyCode={cart?.currency_code ?? ""} />
+            })
+          : repeat(5).map((i) => {
+              return <SkeletonLineItem key={i} />
+            })}
+      </ul>
     </div>
   )
 }

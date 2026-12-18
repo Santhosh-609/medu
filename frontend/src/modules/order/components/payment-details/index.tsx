@@ -1,9 +1,8 @@
-import { Container, Heading, Text } from "@modules/common/components/ui"
-
+import { ACCOUNT_COPY } from "@/lib/account"
 import { getPaymentInfo } from "@lib/constants"
-import Divider from "@modules/common/components/divider"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@/types/domain"
+import { Text } from "@modules/common/components/ui"
 
 type PaymentDetailsProps = {
   order: HttpTypes.StoreOrder
@@ -14,46 +13,37 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
 
   return (
     <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
-        Payment
-      </Heading>
-      <div>
-        {payment && (
-          <div className="flex items-start gap-x-1 w-full">
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment method
+      <h2 className="font-display text-xl font-bold tracking-tight text-ink">
+        {ACCOUNT_COPY.paymentTitle}
+      </h2>
+      {payment && (
+        <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-[1fr_2fr]">
+          <div className="min-w-0 flex flex-col">
+            <Text className="txt-medium-plus mb-1 font-semibold text-ink">
+              {ACCOUNT_COPY.paymentMethodLabel}
+            </Text>
+            <Text className="txt-medium break-words text-ink-2" data-testid="payment-method">
+              {getPaymentInfo(payment.provider_id)?.title || payment.provider_id}
+            </Text>
+          </div>
+          <div className="min-w-0 flex flex-col">
+            <Text className="txt-medium-plus mb-1 font-semibold text-ink">
+              {ACCOUNT_COPY.paymentDetailsLabel}
+            </Text>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+              <span className="flex h-7 w-fit items-center rounded-field bg-well p-2 shadow-sink">
+                {getPaymentInfo(payment.provider_id)?.icon}
+              </span>
+              <Text data-testid="payment-amount">
+                {`${convertToLocale({
+                  amount: payment.amount,
+                  currency_code: order.currency_code,
+                })} paid at ${new Date(payment.created_at ?? "").toLocaleString()}`}
               </Text>
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method"
-              >
-                {getPaymentInfo(payment.provider_id)?.title || payment.provider_id}
-              </Text>
-            </div>
-            <div className="flex flex-col w-2/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment details
-              </Text>
-              <div className="flex gap-2 txt-medium text-ui-fg-subtle items-center">
-                <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
-                  {getPaymentInfo(payment.provider_id)?.icon}
-                </Container>
-                <Text data-testid="payment-amount">
-                  {`${convertToLocale({
-                    amount: payment.amount,
-                    currency_code: order.currency_code,
-                  })} paid at ${new Date(
-                    payment.created_at ?? ""
-                  ).toLocaleString()}`}
-                </Text>
-              </div>
             </div>
           </div>
-        )}
-      </div>
-
-      <Divider className="mt-8" />
+        </div>
+      )}
     </div>
   )
 }

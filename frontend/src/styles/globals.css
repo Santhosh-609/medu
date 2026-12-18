@@ -83,15 +83,6 @@
   /* Footer wordmark gradient + wandering shrimp (see footer-wordmark). */
   --vl-wordmark-hi: 45 111 224;
   --vl-wordmark-mid: 14 58 134;
-  --vl-shrimp-hi: 255 74 56;
-  --vl-shrimp: 232 24 15;
-  --vl-shrimp-deep: 168 10 8;
-  --vl-shrimp-leg: 216 20 16;
-  --vl-shrimp-stripe: 255 210 200;
-  --vl-shrimp-eye-ring: 216 239 208;
-  --vl-shrimp-step-duration: 0.28s;
-  --vl-shrimp-antenna-duration: 0.9s;
-  --vl-shrimp-pleo-duration: 0.35s;
   /* Idle clip feet rest lower than move clip feet; lift it by the gap. */
   --vl-shrimp-idle-lift: 7%;
 
@@ -231,9 +222,10 @@ body {
   select:-webkit-autofill,
   select:-webkit-autofill:hover,
   select:-webkit-autofill:focus {
-    border: 1px solid #212121;
-    -webkit-text-fill-color: #212121;
-    -webkit-box-shadow: 0 0 0px 1000px #fff inset;
+    border: 1px solid rgb(var(--vl-blue));
+    -webkit-text-fill-color: rgb(var(--vl-ink));
+    caret-color: rgb(var(--vl-ink));
+    -webkit-box-shadow: 0 0 0px 1000px rgb(var(--vl-well)) inset;
     transition: background-color 5000s ease-in-out 0s;
   }
 
@@ -439,23 +431,11 @@ body {
   will-change: transform;
 }
 
-.footer-shrimp svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-/* Real WebM shrimp clips layered over the same box as the SVG fallback.
-   They stay hidden (and unloaded) until alpha support is probed, then
-   crossfade on walking-state changes. */
+/* WebM shrimp clips. They stay hidden (and unloaded) until alpha
+   support is probed, then crossfade on walking-state changes. */
 .footer-shrimp-video {
   position: relative;
   width: 100%;
-}
-
-.shrimp-video-pending {
-  display: none;
 }
 
 .footer-shrimp-video video {
@@ -477,57 +457,6 @@ body {
   opacity: 1;
   transform: translateY(calc(var(--vl-shrimp-idle-lift) * -1));
 }
-
-.shrimp-leg {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-}
-
-.shrimp-ant,
-.shrimp-pleo {
-  transform-box: fill-box;
-  transform-origin: 0 0;
-}
-
-.footer-shrimp[data-state="walking"] .shrimp-leg {
-  animation: shrimp-step var(--vl-shrimp-step-duration) infinite alternate ease-in-out;
-}
-
-.footer-shrimp[data-state="walking"] .shrimp-leg:nth-child(even) {
-  animation-delay: calc(var(--vl-shrimp-step-duration) / -2);
-}
-
-.footer-shrimp[data-state="walking"] .shrimp-ant {
-  animation: shrimp-wave var(--vl-shrimp-antenna-duration) infinite alternate ease-in-out;
-}
-
-.footer-shrimp[data-state="walking"] .shrimp-pleo {
-  animation: shrimp-wave var(--vl-shrimp-pleo-duration) infinite alternate ease-in-out;
-}
-
-@keyframes shrimp-step {
-  from { transform: rotate(-22deg); }
-  to { transform: rotate(22deg); }
-}
-
-@keyframes shrimp-wave {
-  from { transform: rotate(-2.5deg); }
-  to { transform: rotate(3deg); }
-}
-
-.shrimp-stop-hi { stop-color: rgb(var(--vl-shrimp-hi)); }
-.shrimp-stop-mid { stop-color: rgb(var(--vl-shrimp)); }
-.shrimp-stop-deep { stop-color: rgb(var(--vl-shrimp-deep)); }
-.shrimp-leg-line { stroke: rgb(var(--vl-shrimp-leg)); }
-.shrimp-leg-tip { stroke: rgb(var(--vl-card)); }
-.shrimp-swimmerets { stroke: rgb(var(--vl-shrimp-leg)); }
-.shrimp-antennae { stroke: rgb(var(--vl-card) / 0.85); }
-.shrimp-tail { fill: rgb(var(--vl-shrimp)); }
-.shrimp-stripes { stroke: rgb(var(--vl-shrimp-stripe) / 0.8); }
-.shrimp-stripes-strong { stroke: rgb(var(--vl-shrimp-stripe) / 0.9); }
-.shrimp-rostrum { fill: rgb(var(--vl-shrimp)); }
-.shrimp-eye-ring { fill: rgb(var(--vl-shrimp-eye-ring)); }
-.shrimp-pupil { fill: rgb(var(--vl-ink)); }
 
 /* Bridge the untouched Medusa modules (cart, checkout, account) onto the
    Scaper Choice palette without editing those modules. */

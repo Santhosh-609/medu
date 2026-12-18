@@ -1,43 +1,59 @@
 "use client"
 
 import { useActionState } from "react"
+import { useFormStatus } from "react-dom"
+
+import { Button } from "@/components/ui"
+import { ACCOUNT_COPY } from "@/lib/account"
 import Input from "@modules/common/components/input"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
-import { SubmitButton } from "@modules/checkout/components/submit-button"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { signup } from "@lib/data/customer"
+import { STORE_NAME } from "@/lib/util/site"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
+}
+
+function RegisterSubmit() {
+  const { pending } = useFormStatus()
+
+  return (
+    <Button
+      type="submit"
+      variant="primary"
+      size="block"
+      shape="pill"
+      disabled={pending}
+      data-testid="register-button"
+      className="mt-6"
+    >
+      {pending ? ACCOUNT_COPY.joining : ACCOUNT_COPY.join}
+    </Button>
+  )
 }
 
 const Register = ({ setCurrentView }: Props) => {
   const [message, formAction] = useActionState(signup, null)
 
   return (
-    <div
-      className="max-w-sm flex flex-col items-center"
-      data-testid="register-page"
-    >
-      <h1 className="text-large-semi uppercase mb-6">
-        Become a Scaper Choice Member
+    <div className="flex w-full flex-col items-center" data-testid="register-page">
+      <h1 className="text-center font-display text-2xl font-bold tracking-tight text-ink">
+        {ACCOUNT_COPY.becomeMember} {STORE_NAME}
       </h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-4">
-        Create your Scaper Choice Member profile, and get access to an enhanced
-        shopping experience.
-      </p>
+      <p className="mb-4 mt-2 text-center text-sm text-ink-2">{ACCOUNT_COPY.registerIntro}</p>
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-4 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
+          className="mb-4 w-full rounded-field border border-blue/20 bg-blue-tint p-4 text-center text-sm text-ink-2"
           data-testid="register-verification-message"
         >
-          We sent a verification link to <strong>{message.email}</strong>.
-          Please check your inbox to verify your email, then sign in.
+          {ACCOUNT_COPY.verificationSent} <strong className="text-ink">{message.email}</strong>.{" "}
+          {ACCOUNT_COPY.verificationAction}
         </div>
       )}
-      <form className="w-full flex flex-col" action={formAction}>
-        <div className="flex flex-col w-full gap-y-2">
+      <form className="flex w-full flex-col" action={formAction}>
+        <div className="flex w-full flex-col gap-y-2">
           <Input
             label="First name"
             name="first_name"
@@ -80,36 +96,34 @@ const Register = ({ setCurrentView }: Props) => {
           error={message?.state === "error" ? message.error : null}
           data-testid="register-error"
         />
-        <span className="text-center text-ui-fg-base text-small-regular mt-6">
-          By creating an account, you agree to Scaper Choice&apos;s{" "}
+        <span className="mt-6 text-center text-sm text-ink-2">
+          {ACCOUNT_COPY.registerAgreement}{" "}
           <LocalizedClientLink
-            href="/content/privacy-policy"
-            className="underline"
+            href={ACCOUNT_COPY.privacyHref}
+            className="font-semibold text-blue hover:underline"
           >
-            Privacy Policy
+            {ACCOUNT_COPY.privacyPolicy}
           </LocalizedClientLink>{" "}
           and{" "}
           <LocalizedClientLink
-            href="/content/terms-of-use"
-            className="underline"
+            href={ACCOUNT_COPY.termsHref}
+            className="font-semibold text-blue hover:underline"
           >
-            Terms of Use
+            {ACCOUNT_COPY.termsOfUse}
           </LocalizedClientLink>
           .
         </span>
-        <SubmitButton className="w-full mt-6" data-testid="register-button">
-          Join
-        </SubmitButton>
+        <RegisterSubmit />
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Already a member?{" "}
+      <span className="mt-6 text-center text-sm text-ink-2">
+        {ACCOUNT_COPY.alreadyAMember}{" "}
         <button
+          type="button"
           onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}
-          className="underline"
+          className="font-semibold text-blue hover:underline"
         >
-          Sign in
+          {ACCOUNT_COPY.signIn}
         </button>
-        .
       </span>
     </div>
   )

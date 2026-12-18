@@ -1,6 +1,12 @@
-import { Container } from "@modules/common/components/ui"
+"use client"
 
-import ChevronDown from "@modules/common/icons/chevron-down"
+import { useState } from "react"
+
+import { buttonVariants } from "@/components/ui"
+import { cn } from "@/lib/cn"
+import { ACCOUNT_COPY } from "@/lib/account"
+import { ORDER_TRACKING_COPY } from "@/lib/order-tracking"
+import OrderTracker from "@modules/order/components/order-tracker"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@/types/domain"
@@ -11,17 +17,21 @@ type OverviewProps = {
 }
 
 const Overview = ({ customer, orders }: OverviewProps) => {
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null)
+
   return (
     <div data-testid="overview-page-wrapper">
       <div className="hidden small:block">
-        <div className="text-xl-semi flex justify-between items-center mb-4">
-          <span data-testid="welcome-message" data-value={customer?.first_name}>
-            Hello {customer?.first_name}
-          </span>
-          <span className="text-small-regular text-ui-fg-base">
-            Signed in as:{" "}
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
+            <span data-testid="welcome-message" data-value={customer?.first_name}>
+              {ACCOUNT_COPY.hello} {customer?.first_name}
+            </span>
+          </h1>
+          <span className="text-sm text-ink-2">
+            {ACCOUNT_COPY.signedInAs}{" "}
             <span
-              className="font-semibold"
+              className="font-semibold text-ink"
               data-testid="customer-email"
               data-value={customer?.email}
             >
@@ -29,106 +39,112 @@ const Overview = ({ customer, orders }: OverviewProps) => {
             </span>
           </span>
         </div>
-        <div className="flex flex-col py-8 border-t border-gray-200">
-          <div className="flex flex-col gap-y-4 h-full col-span-1 row-span-2 flex-1">
-            <div className="flex items-start gap-x-16 mb-6">
-              <div className="flex flex-col gap-y-4">
-                <h3 className="text-large-semi">Profile</h3>
-                <div className="flex items-end gap-x-2">
-                  <span
-                    className="text-3xl-semi leading-none"
-                    data-testid="customer-profile-completion"
-                    data-value={getProfileCompletion(customer)}
-                  >
-                    {getProfileCompletion(customer)}%
-                  </span>
-                  <span className="uppercase text-base-regular text-ui-fg-subtle">
-                    Completed
-                  </span>
-                </div>
-              </div>
 
-              <div className="flex flex-col gap-y-4">
-                <h3 className="text-large-semi">Addresses</h3>
-                <div className="flex items-end gap-x-2">
-                  <span
-                    className="text-3xl-semi leading-none"
-                    data-testid="addresses-count"
-                    data-value={customer?.addresses?.length || 0}
-                  >
-                    {customer?.addresses?.length || 0}
-                  </span>
-                  <span className="uppercase text-base-regular text-ui-fg-subtle">
-                    Saved
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-y-4">
-              <div className="flex items-center gap-x-2">
-                <h3 className="text-large-semi">Recent orders</h3>
-              </div>
-              <ul
-                className="flex flex-col gap-y-4"
-                data-testid="orders-wrapper"
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded-card bg-surface p-5 shadow-float">
+            <h3 className="font-display text-base font-bold text-ink">{ACCOUNT_COPY.profile}</h3>
+            <div className="mt-2 flex items-end gap-x-2">
+              <span
+                className="font-display text-4xl font-bold leading-none text-blue"
+                data-testid="customer-profile-completion"
+                data-value={getProfileCompletion(customer)}
               >
-                {orders && orders.length > 0 ? (
-                  orders.slice(0, 5).map((order) => {
-                    return (
-                      <li
-                        key={order.id}
-                        data-testid="order-wrapper"
-                        data-value={order.id}
-                      >
-                        <LocalizedClientLink
-                          href={`/account/orders/details/${order.id}`}
-                        >
-                          <Container className="bg-gray-50 flex justify-between items-center p-4">
-                            <div className="grid grid-cols-3 grid-rows-2 text-small-regular gap-x-4 flex-1">
-                              <span className="font-semibold">Date placed</span>
-                              <span className="font-semibold">
-                                Order number
-                              </span>
-                              <span className="font-semibold">
-                                Total amount
-                              </span>
-                              <span data-testid="order-created-date">
-                                {new Date(order.created_at).toDateString()}
-                              </span>
-                              <span
-                                data-testid="order-id"
-                                data-value={order.display_id}
-                              >
-                                #{order.display_id}
-                              </span>
-                              <span data-testid="order-amount">
-                                {convertToLocale({
-                                  amount: order.total,
-                                  currency_code: order.currency_code,
-                                })}
-                              </span>
-                            </div>
-                            <button
-                              className="flex items-center justify-between"
-                              data-testid="open-order-button"
-                            >
-                              <span className="sr-only">
-                                Go to order #{order.display_id}
-                              </span>
-                              <ChevronDown className="-rotate-90" />
-                            </button>
-                          </Container>
-                        </LocalizedClientLink>
-                      </li>
-                    )
-                  })
-                ) : (
-                  <span data-testid="no-orders-message">No recent orders</span>
-                )}
-              </ul>
+                {getProfileCompletion(customer)}%
+              </span>
+              <span className="pb-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate">
+                {ACCOUNT_COPY.completed}
+              </span>
             </div>
           </div>
+
+          <div className="rounded-card bg-surface p-5 shadow-float">
+            <h3 className="font-display text-base font-bold text-ink">{ACCOUNT_COPY.addresses}</h3>
+            <div className="mt-2 flex items-end gap-x-2">
+              <span
+                className="font-display text-4xl font-bold leading-none text-blue"
+                data-testid="addresses-count"
+                data-value={customer?.addresses?.length || 0}
+              >
+                {customer?.addresses?.length || 0}
+              </span>
+              <span className="pb-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate">
+                {ACCOUNT_COPY.saved}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8">
+          <h3 className="font-display text-xl font-bold tracking-tight text-ink">
+            {ACCOUNT_COPY.recentOrders}
+          </h3>
+          <ul className="mt-4 flex flex-col gap-3" data-testid="orders-wrapper">
+            {orders && orders.length > 0 ? (
+              orders.slice(0, 5).map((order) => {
+                const expanded = expandedOrderId === order.id
+                return (
+                  <li key={order.id} data-testid="order-wrapper" data-value={order.id}>
+                    <div className="rounded-card bg-surface shadow-float transition-all duration-200 hover:shadow-float-hover">
+                      <div className="flex items-center justify-between gap-3 p-4 sm:p-5">
+                        <LocalizedClientLink
+                          href={`/account/orders/details/${order.id}`}
+                          className="flex min-w-0 flex-1 items-center justify-between gap-3"
+                        >
+                          <span className="grid flex-1 grid-cols-3 gap-x-4 text-sm">
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate">
+                              {ACCOUNT_COPY.datePlaced}
+                            </span>
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate">
+                              {ACCOUNT_COPY.orderNumber}
+                            </span>
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate">
+                              {ACCOUNT_COPY.totalAmount}
+                            </span>
+                            <span data-testid="order-created-date" className="text-ink-2">
+                              {new Date(order.created_at).toDateString()}
+                            </span>
+                            <span
+                              data-testid="order-id"
+                              data-value={order.display_id}
+                              className="font-semibold text-ink"
+                            >
+                              #{order.display_id}
+                            </span>
+                            <span data-testid="order-amount" className="font-semibold text-ink">
+                              {convertToLocale({
+                                amount: order.total,
+                                currency_code: order.currency_code,
+                              })}
+                            </span>
+                          </span>
+                        </LocalizedClientLink>
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          onClick={() => setExpandedOrderId(expanded ? null : order.id)}
+                          className={cn(
+                            buttonVariants({ variant: "outline", size: "sm", shape: "pill" }),
+                            "shrink-0",
+                          )}
+                        >
+                          {ORDER_TRACKING_COPY.title}
+                        </button>
+                      </div>
+                      {expanded && (
+                        <div className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
+                          <OrderTracker order={order} />
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                )
+              })
+            ) : (
+              <span data-testid="no-orders-message" className="text-sm text-ink-2">
+                {ACCOUNT_COPY.noRecentOrders}
+              </span>
+            )}
+          </ul>
         </div>
       </div>
     </div>
@@ -154,9 +170,7 @@ const getProfileCompletion = (customer: HttpTypes.StoreCustomer | null) => {
     count++
   }
 
-  const billingAddress = customer.addresses?.find(
-    (addr) => addr.is_default_billing
-  )
+  const billingAddress = customer.addresses?.find((addr) => addr.is_default_billing)
 
   if (billingAddress) {
     count++

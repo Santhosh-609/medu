@@ -1,5 +1,6 @@
 import { notFound, useParams } from "@/lib/router"
 
+import { ACCOUNT_COPY } from "@/lib/account"
 import AddressBook from "@modules/account/components/address-book"
 
 import { getRegion } from "@lib/data/regions"
@@ -37,11 +38,12 @@ export default function Addresses() {
 
   return (
     <div className="w-full" data-testid="addresses-page-wrapper">
-      <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Shipping Addresses</h1>
-        <p className="text-base-regular">
-          View and update your shipping addresses, you can add as many as you
-          like. Saving your addresses will make them available during checkout.
+      <div className="mb-8 flex flex-col gap-y-3">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
+          Shipping {ACCOUNT_COPY.addresses}
+        </h1>
+        <p className="max-w-xl text-sm leading-7 text-ink-2 sm:text-base">
+          {ACCOUNT_COPY.addressesIntro}
         </p>
       </div>
       <AddressBook customer={customer} region={region} />

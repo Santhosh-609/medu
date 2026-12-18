@@ -1,6 +1,11 @@
 import { api } from "@/lib/api/client"
 import { getCartToken, setCartToken } from "@/lib/data/cart-token"
 import { getRegion } from "@/lib/data/regions"
+import {
+  toastAddedToCart,
+  toastCartUpdated,
+  toastRemovedFromCart,
+} from "@/lib/toast"
 
 type CartLine = { id: string; variant_id?: string; quantity: number }
 type CartResponse = { cart: { id: string; items?: CartLine[] } }
@@ -52,6 +57,7 @@ export async function addCartItem({
   const line = cart.items?.find((item) => item.variant_id === variantId)
 
   notifyCartChanged()
+  toastAddedToCart()
   return { lineId: line?.id ?? null, quantity: line?.quantity ?? 1 }
 }
 
@@ -66,10 +72,12 @@ export async function updateCartItemQuantity(
   if (quantity <= 0) {
     await api.delete(`/store/carts/${cartId}/line-items/${lineId}`)
     notifyCartChanged()
+    toastRemovedFromCart()
     return null
   }
 
   await api.post(`/store/carts/${cartId}/line-items/${lineId}`, { quantity })
   notifyCartChanged()
+  toastCartUpdated()
   return quantity
 }

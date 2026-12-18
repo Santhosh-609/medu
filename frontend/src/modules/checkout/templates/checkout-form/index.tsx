@@ -30,11 +30,10 @@ export default function CheckoutForm({
   cart: HttpTypes.StoreCart | null
   customer: HttpTypes.StoreCustomer | null
 }) {
-  const { data } = useAsyncData(() => loadCheckoutForm({ cart, customer }), [
-    cart?.id,
-    cart?.region?.id,
-    customer?.id,
-  ])
+  const { data } = useAsyncData(
+    () => loadCheckoutForm({ cart, customer }),
+    [cart?.id, cart?.region?.id, customer?.id],
+  )
 
   if (data === undefined) {
     return null
@@ -51,14 +50,22 @@ export default function CheckoutForm({
   }
 
   return (
-    <div className="w-full grid grid-cols-1 gap-y-8">
-      <Addresses cart={cart} customer={customer} />
+    <div className="grid w-full grid-cols-1 gap-5">
+      <section className="rounded-card bg-surface p-5 shadow-float sm:p-7">
+        <Addresses cart={cart} customer={customer} />
+      </section>
 
-      <Shipping cart={cart} availableShippingMethods={shippingMethods} />
+      <section className="rounded-card bg-surface p-5 shadow-float sm:p-7">
+        <Shipping cart={cart} availableShippingMethods={shippingMethods} />
+      </section>
 
-      <Payment cart={cart} availablePaymentMethods={paymentMethods} />
+      <section className="rounded-card bg-surface p-5 shadow-float sm:p-7">
+        <Payment cart={cart} availablePaymentMethods={paymentMethods} />
+      </section>
 
-      <Review cart={cart} />
+      <section className="rounded-card bg-surface p-5 shadow-float sm:p-7">
+        <Review cart={cart} />
+      </section>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
-import { Button, Heading } from "@modules/common/components/ui"
+import { buttonVariants } from "@/components/ui"
+import { CART_COPY } from "@/lib/cart-page"
 
 import CartTotals from "@modules/common/components/cart-totals"
 import Divider from "@modules/common/components/divider"
@@ -27,17 +28,22 @@ const Summary = ({ cart }: SummaryProps) => {
 
   return (
     <div className="flex flex-col gap-y-4">
-      <Heading level="h2" className="text-[2rem] leading-[2.75rem]">
-        Summary
-      </Heading>
+      <h2 className="font-display text-xl font-bold tracking-tight text-ink">
+        {CART_COPY.summaryTitle}
+      </h2>
       <DiscountCode cart={cart} />
       <Divider />
       <CartTotals totals={cart} />
       <LocalizedClientLink
         href={"/checkout?step=" + step}
         data-testid="checkout-button"
+        className={buttonVariants({
+          variant: "primary",
+          size: "block",
+          shape: "pill",
+        })}
       >
-        <Button className="w-full h-10">Go to checkout</Button>
+        {CART_COPY.checkoutCta}
       </LocalizedClientLink>
     </div>
   )

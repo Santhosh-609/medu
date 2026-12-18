@@ -1,15 +1,21 @@
-import { createContext, useContext } from "react"
-import { Outlet } from "react-router-dom"
+import { Navigate, Outlet, useLocation, useOutletContext } from "react-router-dom"
 import { retrieveCustomer } from "@lib/data/customer"
-// TODO: Re-add Toaster component when needed
 import AccountLayout from "@modules/account/templates/account-layout"
 import type { HttpTypes } from "@/types/domain"
 import { useAsyncData } from "@/lib/use-async"
 
-const AccountCustomerContext = createContext<HttpTypes.StoreCustomer | null>(null)
+type AccountOutletContext = {
+  customer: HttpTypes.StoreCustomer | null
+}
 
+/**
+ * Customer for account pages, read from the router outlet context.
+ * (Deliberately not React context: outlet context survives dev-server
+ * HMR module reloads, where duplicated context instances can leave
+ * the layout and pages disagreeing about who's signed in.)
+ */
 export function useAccountCustomer() {
-  return useContext(AccountCustomerContext)
+  return useOutletContext<AccountOutletContext>().customer
 }
 
 type AccountData = {
@@ -24,17 +30,23 @@ async function loadAccountCustomer(): Promise<AccountData> {
 
 export default function AccountPageLayout() {
   const { data, loading } = useAsyncData(() => loadAccountCustomer(), [])
+  const location = useLocation()
 
   if (loading || !data) return <div className="content-container py-20" />
 
   const { customer } = data
 
+  // Protected account pages bounce signed-out visitors to the login
+  // (account index renders it) and return them here after signing in.
+  const isAccountIndex = location.pathname.replace(/\/$/, "") === "/account"
+  if (!customer && !isAccountIndex) {
+    const next = encodeURIComponent(location.pathname + location.search)
+    return <Navigate to={`/account?next=${next}`} replace />
+  }
+
   return (
-    <AccountCustomerContext.Provider value={customer}>
-      <AccountLayout customer={customer}>
-        <Outlet />
-        {/* TODO: Re-add Toaster component when needed */}
-      </AccountLayout>
-    </AccountCustomerContext.Provider>
+    <AccountLayout customer={customer}>
+      <Outlet context={{ customer } satisfies AccountOutletContext} />
+    </AccountLayout>
   )
 }

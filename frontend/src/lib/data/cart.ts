@@ -1,5 +1,6 @@
 
 import { commerce } from "@/lib/api/client"
+import { toastAddressSaved } from "@/lib/toast"
 import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@/types/domain"
 import { revalidateTag } from "@/lib/cache"
@@ -382,6 +383,47 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
         phone: formData.get("billing_address.phone"),
       }
     await updateCart(data)
+
+    // Persist the shipping address on the signed-in customer's account
+    // so it shows up under Account → Addresses and can be edited there.
+    // Best-effort: the cart address above is already saved either way.
+    try {
+      const headers = await getAuthHeaders()
+      if ("authorization" in headers) {
+        const customer = await commerce.store.customer
+          .retrieve({}, headers)
+          .catch(() => null)
+        const shipping = data.shipping_address
+        const alreadySaved = customer?.addresses?.some(
+          (address) =>
+            address.address_1 === shipping.address_1 &&
+            address.postal_code === shipping.postal_code &&
+            address.city === shipping.city,
+        )
+        if (customer && !alreadySaved) {
+          await commerce.store.customer.createAddress(
+            {
+              first_name: shipping.first_name,
+              last_name: shipping.last_name,
+              company: shipping.company || undefined,
+              address_1: shipping.address_1,
+              address_2: shipping.address_2 || undefined,
+              city: shipping.city,
+              country_code: shipping.country_code?.toString().toLowerCase(),
+              province: shipping.province || undefined,
+              postal_code: shipping.postal_code,
+              phone: shipping.phone || undefined,
+              is_default_shipping: !(customer.addresses?.length ?? 0),
+            },
+            {},
+            headers,
+          )
+          toastAddressSaved()
+        }
+      }
+    } catch {
+      // Account copy is a bonus; checkout continues regardless.
+    }
   } catch (e: any) {
     return e.message
   }

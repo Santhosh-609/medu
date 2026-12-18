@@ -164,8 +164,10 @@ const store = {
       api.post(`/store/carts/${id}/line-items/${lineId}`, data, undefined, headers),
     deleteLineItem: (id: string, lineId: string, _query: unknown = {}, headers?: Record<string, string>) =>
       api.delete(`/store/carts/${id}/line-items/${lineId}`, headers),
+    // Medusa 2.x transfers a cart to the authenticated customer via
+    // POST /store/carts/:id/customer (the customer comes from the token).
     transferCart: (id: string, _data: unknown = {}, headers?: Record<string, string>) =>
-      api.post(`/store/carts/${id}/transfer`, {}, undefined, headers),
+      api.post(`/store/carts/${id}/customer`, {}, undefined, headers),
     complete: (id: string, _query: unknown = {}, headers?: Record<string, string>) =>
       api.post(`/store/carts/${id}/complete`, {}, undefined, headers),
   },
@@ -188,12 +190,6 @@ const store = {
       api.get(`/store/orders/${id}`, query, headers),
     list: (query: Query = {}, headers?: Record<string, string>) =>
       api.get("/store/orders", query, headers),
-    requestTransfer: (id: string, data: unknown, query: Query = {}, headers?: Record<string, string>) =>
-      api.post(`/store/orders/${id}/transfer`, data, query, headers),
-    acceptTransfer: (id: string, data: unknown, query: Query = {}, headers?: Record<string, string>) =>
-      api.post(`/store/orders/${id}/transfer/accept`, data, query, headers),
-    declineTransfer: (id: string, data: unknown, query: Query = {}, headers?: Record<string, string>) =>
-      api.post(`/store/orders/${id}/transfer/decline`, data, query, headers),
   },
   product: {
     list: (query: Query = {}, headers?: Record<string, string>) =>

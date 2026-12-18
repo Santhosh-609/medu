@@ -1,37 +1,55 @@
+import { useActionState } from "react"
+import { useFormStatus } from "react-dom"
+
+import { Button } from "@/components/ui"
+import { ACCOUNT_COPY } from "@/lib/account"
 import { login } from "@lib/data/customer"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
-import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
-import { useActionState } from "react"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
+}
+
+function LoginSubmit() {
+  const { pending } = useFormStatus()
+
+  return (
+    <Button
+      type="submit"
+      variant="primary"
+      size="block"
+      shape="pill"
+      disabled={pending}
+      data-testid="sign-in-button"
+      className="mt-6"
+    >
+      {pending ? ACCOUNT_COPY.signingIn : ACCOUNT_COPY.signIn}
+    </Button>
+  )
 }
 
 const Login = ({ setCurrentView }: Props) => {
   const [message, formAction] = useActionState(login, null)
 
   return (
-    <div
-      className="max-w-sm w-full flex flex-col items-center"
-      data-testid="login-page"
-    >
-      <h1 className="text-large-semi uppercase mb-6">Welcome back</h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-8">
-        Sign in to access an enhanced shopping experience.
-      </p>
+    <div className="flex w-full flex-col items-center" data-testid="login-page">
+      <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
+        {ACCOUNT_COPY.welcomeBack}
+      </h1>
+      <p className="mb-8 mt-2 text-center text-sm text-ink-2">{ACCOUNT_COPY.signInIntro}</p>
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-6 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
+          className="mb-6 w-full rounded-field border border-blue/20 bg-blue-tint p-4 text-center text-sm text-ink-2"
           data-testid="login-verification-message"
         >
-          We sent a verification link to <strong>{message.email}</strong>.
-          Please verify your email, then sign in.
+          {ACCOUNT_COPY.verificationSent} <strong className="text-ink">{message.email}</strong>.{" "}
+          {ACCOUNT_COPY.verificationAction}
         </div>
       )}
       <form className="w-full" action={formAction}>
-        <div className="flex flex-col w-full gap-y-2">
+        <div className="flex w-full flex-col gap-y-2">
           <Input
             label="Email"
             name="email"
@@ -54,18 +72,17 @@ const Login = ({ setCurrentView }: Props) => {
           error={message?.state === "error" ? message.error : null}
           data-testid="login-error-message"
         />
-        <SubmitButton data-testid="sign-in-button" className="w-full mt-6">
-          Sign in
-        </SubmitButton>
+        <LoginSubmit />
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Not a member?{" "}
+      <span className="mt-6 text-center text-sm text-ink-2">
+        {ACCOUNT_COPY.notAMember}{" "}
         <button
+          type="button"
           onClick={() => setCurrentView(LOGIN_VIEW.REGISTER)}
-          className="underline"
+          className="font-semibold text-blue hover:underline"
           data-testid="register-button"
         >
-          Join us
+          {ACCOUNT_COPY.joinUs}
         </button>
         .
       </span>

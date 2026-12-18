@@ -1,7 +1,9 @@
 import { lazy, Suspense } from "react"
 import { BrowserRouter, Route, Routes } from "react-router-dom"
+import { Toaster } from "sonner"
 
 import RouteFallback from "@/components/storefront/route-fallback"
+import { TOASTER_OPTIONS } from "@/lib/toast"
 import { RouterBridge, ScrollToTop } from "@/lib/router"
 import CheckoutLayout from "./routes/checkout-layout"
 import MainLayout from "./routes/main-layout"
@@ -20,9 +22,6 @@ const Learn = lazy(() => import("./routes/learn"))
 const Gallery = lazy(() => import("./routes/gallery"))
 const Checkout = lazy(() => import("./routes/checkout"))
 const OrderConfirmed = lazy(() => import("./routes/order-confirmed"))
-const OrderTransfer = lazy(() => import("./routes/order-transfer"))
-const OrderTransferAccept = lazy(() => import("./routes/order-transfer-accept"))
-const OrderTransferDecline = lazy(() => import("./routes/order-transfer-decline"))
 const AccountLayout = lazy(() => import("./routes/account/layout"))
 const AccountIndex = lazy(() => import("./routes/account/index"))
 const AccountAddresses = lazy(() => import("./routes/account/addresses"))
@@ -46,6 +45,7 @@ export default function App() {
     <BrowserRouter>
       <RouterBridge />
       <ScrollToTop />
+      <Toaster position="top-center" toastOptions={TOASTER_OPTIONS} />
       <RouteErrorBoundary>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
@@ -78,15 +78,6 @@ export default function App() {
               <Route path="products/:handle" element={<Product />} />
 
               <Route path="order/:id/confirmed" element={<OrderConfirmed />} />
-              <Route path="order/:id/transfer/:token" element={<OrderTransfer />} />
-              <Route
-                path="order/:id/transfer/:token/accept"
-                element={<OrderTransferAccept />}
-              />
-              <Route
-                path="order/:id/transfer/:token/decline"
-                element={<OrderTransferDecline />}
-              />
 
               <Route path="account" element={<AccountLayout />}>
                 <Route index element={<AccountIndex />} />

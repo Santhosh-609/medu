@@ -1,23 +1,30 @@
-import { Heading, Text } from "@modules/common/components/ui"
-
-import InteractiveLink from "@modules/common/components/interactive-link"
+import { buttonVariants } from "@/components/ui"
+import { CART_COPY } from "@/lib/cart-page"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const EmptyCartMessage = () => {
   return (
-    <div className="py-48 px-2 flex flex-col justify-center items-start" data-testid="empty-cart-message">
-      <Heading
-        level="h1"
-        className="flex flex-row text-3xl-regular gap-x-2 items-baseline"
+    <div
+      className="rounded-panel bg-blue-panel p-10 text-center shadow-panel sm:p-16"
+      data-testid="empty-cart-message"
+    >
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
+        {CART_COPY.emptyHeading}
+      </h1>
+      <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-ink-2 sm:text-base">
+        {CART_COPY.emptyMessage}
+      </p>
+      <LocalizedClientLink
+        href={CART_COPY.emptyHref}
+        className={buttonVariants({
+          variant: "primary",
+          size: "md",
+          shape: "pill",
+          className: "mt-6",
+        })}
       >
-        Cart
-      </Heading>
-      <Text className="text-base-regular mt-4 mb-6 max-w-[32rem]">
-        You don&apos;t have anything in your cart. Let&apos;s change that, use
-        the link below to start browsing our products.
-      </Text>
-      <div>
-        <InteractiveLink href="/shop">Explore products</InteractiveLink>
-      </div>
+        {CART_COPY.emptyCta}
+      </LocalizedClientLink>
     </div>
   )
 }

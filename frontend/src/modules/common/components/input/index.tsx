@@ -44,17 +44,17 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             name={name}
             placeholder=" "
             required={required}
-            className="pt-4 pb-1 block w-full h-11 px-4 mt-0 bg-ui-bg-field border rounded-md appearance-none focus:outline-none focus:ring-0 focus:shadow-borders-interactive-with-active border-ui-border-base hover:bg-ui-bg-field-hover"
+            className="mt-0 block h-12 w-full appearance-none rounded-field border border-line bg-well px-4 pb-1 pt-4 text-sm text-ink shadow-sink outline-none transition-colors placeholder:text-transparent focus:border-blue"
             {...props}
             ref={inputRef}
           />
           <label
             htmlFor={name}
             onClick={() => inputRef.current?.focus()}
-            className="flex items-center justify-center mx-3 px-1 transition-all absolute duration-300 top-3 -z-1 origin-0 text-ui-fg-subtle"
+            className="absolute top-3 -z-1 mx-3 flex origin-0 items-center justify-center px-1 text-sm text-slate transition-all duration-300"
           >
             {label}
-            {required && <span className="text-rose-500">*</span>}
+            {required && <span className="text-danger">*</span>}
           </label>
           {type === "password" && (
             <button
