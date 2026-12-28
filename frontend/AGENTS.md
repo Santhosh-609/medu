@@ -1,7 +1,8 @@
 # Frontend (Vite+ / `vp` + React)
 
-This is a pure Vite+ React SPA. There is no Next.js runtime, no Medusa SDK, no
-server folder, and no payment gateway code in this directory.
+This is a pure Vite+ React SPA. There is no Next.js runtime, no Medusa SDK, and
+no server folder. Client-side Razorpay Checkout integration lives here; no
+Razorpay secrets belong in this directory.
 
 Builds run with `vp build` (Rolldown), lint/type checks with `vp check`, and
 tests with `vp test` (Vitest). Bun is not used at runtime.
@@ -14,6 +15,8 @@ tests with `vp test` (Vitest). Bun is not used at runtime.
 - `src/lib/data/` — domain data functions; keep their exported names stable.
 - `src/lib/data/cart-token.ts` — localStorage-backed cart token.
 - `src/lib/router.ts` — React Router helpers (`notFound`, `redirect`, `useParams`).
+- `src/lib/razorpay.ts` — Razorpay provider id, checkout script URL, copy, local types and lazy loader.
+- `src/modules/checkout/components/razorpay-checkout/` — Razorpay Checkout.js payment button component.
 - `src/components/icons/` — Lucide re-exports.
 - `src/types/domain.ts` — local commerce domain types (no `@medusajs/types`).
 - `nginx.conf` — static SPA serving with history fallback.
@@ -30,6 +33,7 @@ bun run check   # format, lint and type-check
 ## Conventions
 
 - No `@medusajs/*`, `next/*`, Stripe, Adyen or UCP imports in `src/`.
-- Use `import.meta.env.VITE_*` for environment values.
+- Use `import.meta.env.VITE_*` for environment values. Only `VITE_RAZORPAY_KEY_ID` (public) is used for Razorpay; never add secret keys to frontend env.
+- Checkout.js is loaded lazily via the centralized URL constant in `src/lib/razorpay.ts`.
 - Icons come from `@/components/icons` (Lucide).
 - Keep UI markup identical to the existing design; styling stays in `src/styles/`.

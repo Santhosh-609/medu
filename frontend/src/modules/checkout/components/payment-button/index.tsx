@@ -1,14 +1,21 @@
 "use client"
 
 import { placeOrder } from "@lib/data/cart"
+import { RAZORPAY_PROVIDER_ID } from "@lib/razorpay"
 import { HttpTypes } from "@/types/domain"
 import { Button } from "@modules/common/components/ui"
 import React, { useState } from "react"
 import ErrorMessage from "../error-message"
+import RazorpayCheckout from "../razorpay-checkout"
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
   "data-testid": string
+}
+
+type PaymentSessionSummary = {
+  status?: string
+  provider_id?: string
 }
 
 const PaymentButton: React.FC<PaymentButtonProps> = ({
@@ -17,6 +24,15 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 }) => {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const activeSession = cart?.payment_collection?.payment_sessions?.find(
+    (paymentSession: PaymentSessionSummary) =>
+      paymentSession.status === "pending"
+  )
+
+  if (activeSession?.provider_id === RAZORPAY_PROVIDER_ID) {
+    return <RazorpayCheckout cart={cart} data-testid={dataTestId} />
+  }
 
   const notReady =
     !cart ||
