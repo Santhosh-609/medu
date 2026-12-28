@@ -5,6 +5,12 @@
     "ignore": ["**/node_modules/**", "**/dist/**", "**/.medusa/**", "db/seed.sql"]
   },
   "formatter": true,
+  "mcp": {
+    "medusa-docs": {
+      "type": "remote",
+      "url": "https://docs.medusajs.com/mcp"
+    }
+  },
   "permissions": [
     { "action": "shell", "resource": "git push *", "effect": "ask" }
   ]
