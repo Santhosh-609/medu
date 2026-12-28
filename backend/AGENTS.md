@@ -8,6 +8,7 @@ links, subscribers, jobs and the Admin dashboard at `/app`.
 - `medusa-config.ts` — config, CORS, DB/Redis, `admin.vite` branding patch.
 - `src/api/` — file-based routes (`route.ts`) and `middlewares.ts`.
 - `src/workflows/`, `src/modules/`, `src/links/` — business logic and data models.
+- `src/modules/razorpay/` — custom Razorpay Payment Module Provider (`pp_razorpay_razorpay`; webhook route ships with core).
 - `src/subscribers/`, `src/jobs/`, `src/migration-scripts/`, `src/scripts/`.
 - `src/admin/` — our widgets, UI routes and i18n overrides.
 - `ADMIN-BRANDING.md` — de-branding patch inventory and upgrade procedure.

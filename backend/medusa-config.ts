@@ -6,6 +6,7 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd())
 // cookie. Production keeps the framework default (Secure).
 const isLocalHttp = process.env.MEDUSA_DISABLE_SECURE_COOKIES === "true"
 const env = (name: string) => process.env[name] || undefined
+const razorpayWebhookSecret = env("RAZORPAY_WEBHOOK_SECRET")
 
 /**
  * Small Vite plugin applied only to the Medusa Admin build. It changes the
@@ -73,6 +74,30 @@ module.exports = defineConfig({
                 },
               },
         ],
+      },
+    },
+    {
+      resolve: "@medusajs/medusa/payment",
+      options: {
+        providers: [
+          {
+            resolve: "./src/modules/razorpay",
+            id: "razorpay",
+            options: {
+              key_id: env("RAZORPAY_KEY_ID"),
+              key_secret: env("RAZORPAY_KEY_SECRET"),
+              webhook_secret: razorpayWebhookSecret,
+              auto_capture: env("RAZORPAY_AUTO_CAPTURE") !== "false",
+              razorpay_account: env("RAZORPAY_ACCOUNT"),
+            },
+          },
+        ],
+      },
+    },
+    {
+      resolve: "./src/modules/razorpay-webhook",
+      options: {
+        webhook_secret: razorpayWebhookSecret,
       },
     },
   ],
