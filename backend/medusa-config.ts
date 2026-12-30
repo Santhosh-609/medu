@@ -103,6 +103,9 @@ module.exports = defineConfig({
   ],
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    // Used by the Docker Compose stack (REDIS_URL is set to the redis service).
+    // When unset (host `bun run dev` without local Redis), Medusa falls back to
+    // its in-memory modules, which is fine for a single local process.
     redisUrl: process.env.REDIS_URL,
     cookieOptions: isLocalHttp ? { secure: false } : undefined,
     http: {

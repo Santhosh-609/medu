@@ -139,7 +139,6 @@ const Search = () => {
         <InstantSearch
           indexName={PRODUCT_INDEX_NAME}
           searchClient={searchClient as unknown as SearchClient}
-          future={{ preserveSharedStateOnUnmount: true }}
         >
           <Configure hitsPerPage={HITS_PER_PAGE} />
           <SearchPanel onNavigate={close} />

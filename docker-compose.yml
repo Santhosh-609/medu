@@ -38,11 +38,17 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     restart: unless-stopped
+    # Local testing: reuse the backend's gitignored .env for secrets (Razorpay
+    # test keys). `environment:` below takes precedence, so DATABASE_URL and
+    # REDIS_URL still point at the Compose postgres/redis services.
+    env_file:
+      - path: backend/.env
+        required: false
     depends_on:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     environment:
       NODE_ENV: production
       PORT: 8001
@@ -89,6 +95,32 @@ services:
 
   # The frontend is intentionally not containerized. Run it on the host with
   # `cd frontend && bun run dev` (Vite+ dev server on http://localhost:8000).
+
+  # Public HTTPS tunnel for Razorpay webhook testing (zrok v2). Opt-in profile:
+  #   docker compose --profile tunnel up -d zrok
+  #   docker compose logs -f zrok      # copy the https://*.zrok.io URL
+  # It is an outbound tunnel only (no published ports). The target uses the host
+  # gateway so it reaches the API whether it runs in the `api` container
+  # (8001:8001) or on the host via `bun run backend:dev`.
+  zrok:
+    image: openziti/zrok:v2__0_zrok2
+    profiles: ["tunnel"]
+    container_name: zrok-tunnel
+    restart: unless-stopped
+    command:
+      - share
+      - public
+      - http://host.docker.internal:8001
+      - --headless
+      - --force-local
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Reuses the host's enabled zrok2 identity (~/.zrok2). Override the host
+      # path with ZROK2_CONFIG_DIR if your profile lives elsewhere.
+      - type: bind
+        source: ${ZROK2_CONFIG_DIR:-${USERPROFILE}/.zrok2}
+        target: /home/ziggy/.zrok2
 
 volumes:
   postgres-data:

@@ -1,5 +1,5 @@
-# Build context is the monorepo root. Used by Render (backend/Dockerfile is the
-# equivalent file kept alongside the compose setup).
+# Build context is the monorepo root. Used by Railway (RAILWAY_DOCKERFILE_PATH=Dockerfile,
+# see docs/RAILWAY.md). backend/Dockerfile is the equivalent for local Docker Compose.
 FROM oven/bun:1.4.4
 
 # Medusa's CLI is a Node script and its config loader does not work under Bun.

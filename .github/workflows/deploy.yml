@@ -33,11 +33,12 @@ jobs:
         run: npx --yes neon@latest deploy --project-id silent-glade-01533931 -y --no-env-pull
 
       - name: Run Medusa migrations
+        working-directory: backend
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
           JWT_SECRET: ci-placeholder
           COOKIE_SECRET: ci-placeholder
-        run: node backend/node_modules/.bin/medusa db:migrate
+        run: bun exec medusa db:migrate
 
   frontend:
     name: Cloudflare Pages
@@ -58,6 +59,7 @@ jobs:
           VITE_API_URL: https://scaper-choice-api-production.up.railway.app
           VITE_BASE_URL: https://scaper-choice.pages.dev
           VITE_STORE_API_KEY: ${{ secrets.VITE_STORE_API_KEY }}
+          VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
         run: bun run build
 
       - name: Deploy to Cloudflare Pages

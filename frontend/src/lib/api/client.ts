@@ -1,5 +1,4 @@
 import { getLocaleHeader } from "@lib/util/get-locale-header"
-import { cartTokenHeaders } from "@/lib/data/cart-token"
 
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8001").replace(/\/$/, "")
 const STORE_API_KEY = import.meta.env.VITE_STORE_API_KEY || ""
@@ -75,7 +74,6 @@ const request = async <T>(path: string, options: FetchOptions = {}): Promise<T> 
   const headers: Record<string, string> = {
     Accept: "application/json",
     ...localeHeader,
-    ...cartTokenHeaders(),
     ...(STORE_API_KEY ? { "x-publishable-api-key": STORE_API_KEY } : {}),
     ...options.headers,
   }
@@ -120,7 +118,7 @@ const request = async <T>(path: string, options: FetchOptions = {}): Promise<T> 
     return perform()
   }
 
-  const key = `${headers["x-medusa-access-token"] ?? "anon"}:${headers.authorization ?? ""}:${url}`
+  const key = `${headers.authorization ?? "anon"}:${url}`
   const cached = responseCache.get(key)
   if (cached && cached.expires > Date.now()) {
     return cached.promise as Promise<T>

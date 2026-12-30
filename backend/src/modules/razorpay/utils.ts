@@ -8,10 +8,7 @@ import {
   defaultCurrencies,
 } from "@medusajs/framework/utils"
 
-import {
-  RAZORPAY_SUPPORTED_CURRENCY,
-  RAZORPAY_WEBHOOK_EVENTS,
-} from "./constants"
+import { RAZORPAY_SUPPORTED_CURRENCY } from "./constants"
 
 export function asRecord(
   value: unknown
@@ -235,12 +232,4 @@ export function verifyWebhookSignature(params: {
     .digest("hex")
 
   return timingSafeHexEqual(expected, params.signature.toLowerCase())
-}
-
-export function isSupportedWebhookEvent(eventName: string): boolean {
-  return (
-    eventName === RAZORPAY_WEBHOOK_EVENTS.PAYMENT_AUTHORIZED ||
-    eventName === RAZORPAY_WEBHOOK_EVENTS.PAYMENT_CAPTURED ||
-    eventName === RAZORPAY_WEBHOOK_EVENTS.PAYMENT_FAILED
-  )
 }

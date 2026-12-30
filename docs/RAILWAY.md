@@ -23,10 +23,10 @@ No Redis service is used; Medusa falls back to its in-memory fake Redis.
 
 ## Admin
 
-The Neon database already contains the Medusa admin:
-
-- Email: `admin@scaperchoice.com`
-- Password: `qMy8FIBhWbp1_Jz1WfqEo4XO`
+Admin users are created with the Medusa CLI (`medusa user -e <email> -p <password>`).
+Credentials are stored in the team password manager, never in this repository.
+If a password was ever committed to this file, rotate it immediately and purge it from
+git history if the repository was shared.
 
 ## Variables
 

@@ -5,7 +5,7 @@ links, subscribers, jobs and the Admin dashboard at `/app`.
 
 ## Key locations
 
-- `medusa-config.ts` — config, CORS, DB/Redis, `admin.vite` branding patch.
+- `medusa-config.ts` — config, CORS, DB/Redis (`REDIS_URL` optional; Compose sets it), `admin.vite` branding patch.
 - `src/api/` — file-based routes (`route.ts`) and `middlewares.ts`.
 - `src/workflows/`, `src/modules/`, `src/links/` — business logic and data models.
 - `src/modules/razorpay/` — custom Razorpay Payment Module Provider (`pp_razorpay_razorpay`; webhook route ships with core).

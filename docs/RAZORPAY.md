@@ -691,7 +691,7 @@ Verify exact type names against the installed 2.23 package before coding.
         (`provider_id: pp_system_default`, `pending`) and Continue to review showed Manual Payment
         with an enabled Place order button and no error (did not place the manual order).
 - [ ] **T6.9** Go-live checklist (only after sign-off): generate live keys, update deployment env vars
-      (Render API: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`,
+      (Railway API: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`,
       `RAZORPAY_AUTO_CAPTURE`, `RAZORPAY_ACCOUNT`; Cloudflare Pages build: `VITE_RAZORPAY_KEY_ID`),
       recreate webhook in Razorpay **Live** mode with the production URL, verify a real low-value
       transaction, and confirm capture settings in Razorpay Dashboard.

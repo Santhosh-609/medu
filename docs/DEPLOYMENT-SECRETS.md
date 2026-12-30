@@ -1,11 +1,11 @@
 # Push-driven deployment
 
-A push to `sandev` triggers all three deployments on free tiers:
+A push to `sandev` triggers the GitHub Actions deploy workflow; the API itself is deployed by Railway's Git integration:
 
 | Target | Automation |
 | --- | --- |
-| Medusa API (Render) | Render's Git auto-deploy — already enabled, no action needed. |
-| Neon database | `.github/workflows/deploy.yml` applies `neon.ts` and runs `medusa db:migrate`. |
+| Medusa API (Railway) | Railway Git auto-deploy from `sandev` using the root `Dockerfile` (`RAILWAY_DOCKERFILE_PATH=Dockerfile`). Configure env vars and the release/migrate command in the Railway dashboard. |
+| Neon database | `.github/workflows/deploy.yml` applies `neon.ts` and runs `medusa db:migrate` from `backend/`. |
 | Frontend (Cloudflare Pages) | `.github/workflows/deploy.yml` builds `frontend/` and runs `wrangler pages deploy`. |
 
 GitHub Actions are free for this public repository.
@@ -21,12 +21,13 @@ Go to **GitHub repo → Settings → Secrets and variables → Actions → New r
 | `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → Create Token. Use the "Edit Cloudflare Workers" template or grant `Account:Cloudflare Pages:Edit` and `Account:Account Settings:Read`. |
 | `CLOUDFLARE_ACCOUNT_ID` | `23a4e8e9530ddf32423e0ec01439376c` |
 | `VITE_STORE_API_KEY` | The Medusa publishable API key. It is in the local root `.env` as `VITE_STORE_API_KEY`, or in Medusa Admin → API Keys. It is public by design, but keep it as a secret for convenience. |
+| `VITE_RAZORPAY_KEY_ID` | Public Razorpay Key ID (`rzp_...`, test or live). Inlined into the storefront build; safe as a GitHub secret. Never put `RAZORPAY_KEY_SECRET` or `RAZORPAY_WEBHOOK_SECRET` here. |
 
 `NEON_PROJECT_ID` is fixed in the workflow (`silent-glade-01533931`), so no secret is needed for it.
 
 ## Razorpay payment provider
 
-Set these in the backend hosting environment (Render/Railway service env) - never in the frontend or git:
+Set these in the Railway service environment - never in the frontend or git:
 
 | Variable | Required | Notes |
 | --- | --- | --- |
@@ -40,7 +41,7 @@ The frontend only needs the public Razorpay Key ID at build time:
 
 | Variable | Where to set | Notes |
 | --- | --- | --- |
-| `VITE_RAZORPAY_KEY_ID` | Cloudflare Pages build (add to the `frontend` job `env` in `.github/workflows/deploy.yml`, e.g. from a `VITE_RAZORPAY_KEY_ID` GitHub secret) | Public key id used by Razorpay Checkout.js. Never expose `RAZORPAY_KEY_SECRET` or `RAZORPAY_WEBHOOK_SECRET` in frontend env. |
+| `VITE_RAZORPAY_KEY_ID` | Cloudflare Pages build — the `frontend` job in `.github/workflows/deploy.yml` reads the `VITE_RAZORPAY_KEY_ID` GitHub secret | Public key id used by Razorpay Checkout.js. Never expose `RAZORPAY_KEY_SECRET` or `RAZORPAY_WEBHOOK_SECRET` in frontend env. |
 
 ## Payment security in production
 
@@ -60,6 +61,6 @@ The frontend only needs the public Razorpay Key ID at build time:
 
 ## Notes
 
-- The two jobs in the workflow run in parallel. Render deploys independently on the same push; schema migrations are additive, so a brief overlap is safe. For strict ordering you would need a paid Render plan (pre-deploy command) or an extra `RENDER_API_KEY` secret and a deploy step.
+- The two jobs in the workflow run in parallel. Railway deploys the API independently from the same push using the root Dockerfile; schema migrations are additive, so a brief overlap is safe. For strict migrate-before-deploy ordering, set the Railway release command to run `medusa db:migrate` before start, or gate the Railway deploy on the migration job.
 - After the first run, check **Actions** in GitHub for job status. A missing secret fails only the job that needs it.
 - If you change the Cloudflare Pages project name or deployment branch, update the `command:` line in the workflow.

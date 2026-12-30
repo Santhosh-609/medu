@@ -14,7 +14,7 @@ Services:
 | Frontend (host, not Docker) | http://localhost:8000 | Vite+ dev server, run locally |
 | Medusa API / Admin | http://localhost:8001 / http://localhost:8001/app | Admin at `/app` |
 | Postgres | localhost:5432 | Database `scaper_choice` |
-| Redis | localhost:6379 | Session/cache store |
+| Redis | localhost:6379 | Event bus / cache / workflow state for the containerized API |
 
 The Compose project is `scaper-choice` and contains only the backend services.
 Services and container names:
@@ -37,12 +37,75 @@ From the repository root you can also use `bun run frontend:dev`. Use
 `bun run docker:up` / `bun run docker:down` only for the backend services;
 `bun run dev` would start both workspaces locally and is not needed here.
 
+### API secrets and rebuilding the image
+
+The `api` service loads the gitignored `backend/.env` as an optional Compose `env_file`,
+which supplies local-only secrets such as the Razorpay test keys. Keys set in the Compose
+`environment:` block (`DATABASE_URL`, `REDIS_URL`, `PORT`, CORS, cookies) take precedence,
+so the container always uses the Compose Postgres/Redis even if `backend/.env` points at a
+remote database.
+
+The API image is built from the current backend source. After changing backend code or
+`medusa-config.ts`, rebuild and recreate the API container:
+
+```bash
+docker compose up -d --build api
+```
+
+To run the backend on the host instead (`bun run backend:dev` on port 8001), stop only the
+containerized API and keep the data services running:
+
+```bash
+docker compose stop api
+docker compose up -d postgres redis
+```
+
 Start and stop the whole stack from the repository root:
 
 ```bash
 bun run docker:up     # docker compose up --build -d
 bun run docker:down   # docker compose down
 ```
+
+## Public webhook tunnel (zrok v2)
+
+Razorpay webhooks need a public HTTPS URL pointing at the local API. The host already has an
+enabled zrok2 identity in `~/.zrok2`; the optional `zrok` Compose service reuses it from
+inside the official `openziti/zrok:v2__0_zrok2` image and tunnels to
+`http://host.docker.internal:8001`, which reaches the API whether it runs in the `api`
+container (port `8001:8001`) or on the host via `bun run backend:dev`.
+
+The service is behind the `tunnel` profile, so it never starts with the normal stack:
+
+```bash
+# start the tunnel
+docker compose --profile tunnel up -d zrok
+
+# read the public URL from the logs (look for https://<id>.shares.zrok.io)
+docker compose logs -f zrok
+
+# stop and remove just the tunnel
+docker compose --profile tunnel rm -sf zrok
+```
+
+Set the Razorpay webhook URL to:
+
+```text
+https://<id>.shares.zrok.io/hooks/payment/razorpay_razorpay
+```
+
+Notes:
+
+- The free zrok interstitial page is shown to browser GET visitors once. Razorpay's
+  server-to-server webhook POSTs bypass it (verified during the Razorpay integration).
+- The ephemeral `share public` URL is random and changes every time the share starts. After a
+  reboot or container restart, read the new URL from `docker compose logs zrok` and update the
+  Razorpay dashboard. For a permanent URL, create a named/reserved share in the zrok2 account
+  (`zrok2 create` / `zrok2 console`) and change the service `command` to use that share name.
+- Do not run the host `zrok2 share` and this container at the same time — they share one
+  zrok identity.
+- The container has `restart: unless-stopped`; with Docker Desktop set to start at login it
+  can come back after a reboot, but the ephemeral URL still changes, so check the logs.
 
 Database data lives in the Docker volume `scaper-choice_postgres-data`, which
 is not in git; `docker compose down` does not delete it. Uploaded images live

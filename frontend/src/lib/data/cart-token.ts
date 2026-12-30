@@ -16,8 +16,3 @@ export const setCartToken = (token: string | null | undefined) => {
 }
 
 export const clearCartToken = () => storage()?.removeItem(CART_TOKEN_KEY)
-
-export const cartTokenHeaders = (): Record<string, string> => {
-  const token = getCartToken()
-  return token ? { "x-medusa-access-token": token } : {}
-}
